@@ -81,7 +81,7 @@ flowchart TB
         WRK[worker<br/>NestJS<br/>BullMQ, outbox, cron]
     end
 
-    PG[(PostgreSQL 16<br/>esquemas por módulo<br/>RLS por tenant)]
+    PG[(PostgreSQL 17<br/>Neon en dev/pruebas<br/>esquemas por módulo<br/>RLS por tenant)]
     RD[(Redis<br/>colas, caché,<br/>límite de peticiones)]
     S3[(Almacenamiento S3<br/>documentos, PDFs)]
     GOT[Gotenberg<br/>HTML → PDF]
@@ -162,6 +162,7 @@ flowchart LR
 | [ADR-007](../adr/ADR-007-autenticacion.md) | Autenticación propia: sesiones opacas + TOTP |
 | [ADR-008](../adr/ADR-008-formularios-clinicos.md) | Formularios clínicos con JSON Schema versionado |
 | [ADR-009](../adr/ADR-009-migracion-de-datos.md) | Migración de datos por etapas con área de preparación (staging) |
+| [ADR-010](../adr/ADR-010-neon-y-upstash.md) | Neon y Upstash en desarrollo y pruebas; producción pendiente de residencia |
 
 ## 8. Fuera del alcance de esta arquitectura (por ahora)
 

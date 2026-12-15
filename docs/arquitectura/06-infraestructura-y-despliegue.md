@@ -6,9 +6,9 @@
 
 | Ambiente | Propósito | Datos | Dónde |
 |----------|-----------|-------|-------|
-| `local` | Desarrollo | Sintéticos (`tools/seed`) | Docker Compose en la máquina del desarrollador |
-| `pruebas` | QA, demos al cliente, validación de integraciones (sandbox de Facturama y número de prueba de WhatsApp) | Sintéticos | Nube, región México, tamaño mínimo |
-| `produccion` | Operación de CMP | Reales | Nube, región México |
+| `local` | Desarrollo | Sintéticos (`tools/seed`) | API/worker/web en la máquina; **Neon** (rama `dev`) y **Upstash**; MinIO, Gotenberg y Mailpit en Docker Compose |
+| `pruebas` | QA, demos al cliente, validación de integraciones (sandbox de Facturama y número de prueba de WhatsApp) | Sintéticos | Contenedores en la nube + **Neon** (rama `pruebas`) + **Upstash** (ADR-010) |
+| `produccion` | Operación de CMP | Reales | Nube, región México (ADR-004); usar Neon/Upstash aquí requiere la autorización de P-11 (ADR-010 §4) |
 
 Un ambiente de **capacitación** puede levantarse bajo demanda con la misma receta que `pruebas`.
 
@@ -16,14 +16,12 @@ Un ambiente de **capacitación** puede levantarse bajo demanda con la misma rece
 
 | Servicio | Imagen | Puerto |
 |----------|--------|--------|
-| `postgres` | `postgres:16` (con `pg_trgm`, `unaccent`, `btree_gist`) | 5432 |
-| `redis` | `redis:7` | 6379 |
 | `minio` | `minio/minio` (API S3) | 9000 / 9001 |
 | `gotenberg` | `gotenberg/gotenberg:8` | 3001 |
 | `mailpit` | `axllent/mailpit` (captura de correos) | 8025 |
 | `api` / `worker` / `web` | Se ejecutan con `pnpm dev` (recarga en caliente), no en contenedor | 3000 / — / 5173 |
 
-`pnpm dev:infra` levanta los servicios; `pnpm db:migrate && pnpm db:seed` deja una base lista con el tenant de demostración.
+PostgreSQL y Redis **no** corren en Compose: se usan Neon (rama `dev`) y Upstash con las URLs de `.env` (ADR-010). Las pruebas de integración levantan su propio PostgreSQL con Testcontainers. `pnpm dev:infra` levanta los servicios locales; `pnpm db:migrate && pnpm db:seed` deja la rama de Neon con el tenant de demostración.
 
 ## 3. Topología de producción
 
@@ -52,7 +50,7 @@ flowchart TB
 |------------|--------------------|------------------------|---------------------------|
 | Contenedores | ECS Fargate | Container Apps | Cloud Run (servicios) + Cloud Run Jobs |
 | Balanceador / TLS | ALB + ACM | Ingreso de Container Apps | HTTPS Load Balancer o el dominio de Cloud Run |
-| PostgreSQL | RDS PostgreSQL 16 (Single-AZ al inicio → Multi-AZ) | Flexible Server | Cloud SQL |
+| PostgreSQL | RDS PostgreSQL 17 (Single-AZ al inicio → Multi-AZ) | Flexible Server | Cloud SQL |
 | Redis | ElastiCache (t4g.micro) | Azure Cache for Redis (Basic C0) | Memorystore (Basic) |
 | Objetos | S3 | Blob Storage | Cloud Storage |
 | Llaves / secretos | KMS + Secrets Manager | Key Vault | Cloud KMS + Secret Manager |

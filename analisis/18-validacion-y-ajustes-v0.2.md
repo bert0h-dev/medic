@@ -127,4 +127,5 @@ El análisis v0.1 **se sostiene en lo funcional**: los módulos, flujos y la nor
 | P-07 | ¿El número de WhatsApp actual se puede migrar a la Cloud API? (Deja de usarse en la app normal; las conversaciones del equipo pasarían a una bandeja compartida) | Dirección / recepción | Notificaciones |
 | P-08 | ¿Qué sede será la piloto del MVP? | Dirección | Despliegue |
 | P-09 | ¿El PACS del fabricante permite reenviar estudios (DICOM C-STORE) a otro PACS? | Imagenología / fabricante | Fase de imagen |
+| P-11 | Neon y Upstash no tienen región en México. ¿Autoriza CMP por escrito que la BD y Redis de **producción** residan en EE. UU. (con aviso de privacidad y contratos de encargado), o la producción va en una región de México? (ADR-010 §4) | Dirección / jurídico | Infraestructura de producción |
 | P-10 | ¿Formato de exportación de resultados de laboratorio de los últimos 3 años (Excel del analizador, middleware)? | Laboratorio | Migración |

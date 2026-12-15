@@ -12,7 +12,9 @@ Sistema de gestión para el Centro Médico del Pacífico (2 sedes, Baja Californ
 
 ## Stack
 
-pnpm 12 workspaces + Turborepo · TypeScript 6 estricto · NestJS (api + worker) · React + Vite · PostgreSQL 16 con RLS · Drizzle · Redis/BullMQ · Vitest · ESLint 10 (flat) + Prettier.
+Node 26 LTS · pnpm 12 workspaces + Turborepo · TypeScript 6 estricto · NestJS (api + worker) · React + Vite · PostgreSQL con RLS (Neon en dev/pruebas) · Drizzle · Redis/BullMQ (Upstash en dev/pruebas) · Vitest · ESLint 10 (flat) + Prettier.
+
+**Neon y Upstash están fuera de México: solo datos sintéticos** (ADR-010). Con Neon, la app usa el endpoint con pooler y nunca hace `SET` de sesión; el tenant se fija con `set_config(..., true)` dentro de la transacción.
 
 TypeScript está fijado en `~6.0` porque typescript-eslint aún no soporta TypeScript 7.
 

@@ -18,15 +18,15 @@
 | ├ [06 · Infraestructura y despliegue](arquitectura/06-infraestructura-y-despliegue.md) | Ambientes, contenedores, CI/CD, respaldos, observabilidad, costos |
 | ├ [07 · Estructura del monorepo](arquitectura/07-estructura-del-monorepo.md) | Carpetas, estructura interna de módulos, nomenclatura, herramientas |
 | └ [08 · Plan de la Fase 0](arquitectura/08-plan-fase-0.md) | Backlog de las semanas 1–3, con orden y criterios de terminado |
-| **[adr/](adr/README.md)** | Registro de decisiones de arquitectura (ADR-001 a ADR-009) |
+| **[adr/](adr/README.md)** | Registro de decisiones de arquitectura (ADR-001 a ADR-010) |
 
 ## Resumen de la arquitectura en una página
 
 - **Monolito modular** en **NestJS** (TypeScript) + SPA **React**. Un repositorio (pnpm + Turborepo), una imagen de backend que corre como `api` o como `worker`.
-- **PostgreSQL 16** como fuente única de verdad: un esquema por módulo, **multi-tenant con Row-Level Security**, restricciones de exclusión para evitar citas empalmadas y bitácora particionada.
+- **PostgreSQL 17** (Neon en dev/pruebas) como fuente única de verdad: un esquema por módulo, **multi-tenant con Row-Level Security**, restricciones de exclusión para evitar citas empalmadas y bitácora particionada.
 - **Redis + BullMQ** para colas, recordatorios y el *outbox* de eventos de dominio.
 - **Almacenamiento con API S3** para documentos y PDFs (generados con **Gotenberg**).
-- **Portable entre nubes**; despliegue solo en **regiones de México**.
+- **Portable entre nubes**; producción solo en **regiones de México** (ADR-004). En desarrollo y pruebas: **Neon** (PostgreSQL) y **Upstash** (Redis) con datos sintéticos (ADR-010).
 - Integraciones detrás de adaptadores: **Facturama** (CFDI 4.0, multi-emisor), **WhatsApp Cloud API**, correo, **TSA / PSC NOM-151** (sellos de tiempo), Banxico (tipo de cambio).
 - Pensado para **un solo desarrollador**: pocas piezas, librerías maduras, la base de datos hace cumplir las reglas críticas y las pruebas automatizadas cubren cobros, firma y permisos.
 

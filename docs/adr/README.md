@@ -13,6 +13,7 @@ Cada ADR documenta **una** decisión: el contexto, lo que se decidió, las alter
 | [007](ADR-007-autenticacion.md) | Autenticación propia con sesiones opacas y TOTP | Aceptado | 2026-12-14 |
 | [008](ADR-008-formularios-clinicos.md) | Formularios clínicos con JSON Schema versionado | Aceptado | 2026-12-14 |
 | [009](ADR-009-migracion-de-datos.md) | Migración por etapas con área de preparación (staging) | Aceptado | 2026-12-14 |
+| [010](ADR-010-neon-y-upstash.md) | Neon (PostgreSQL) y Upstash (Redis) para desarrollo y pruebas | Aceptado en dev/pruebas · producción pendiente (P-11) | 2026-12-14 |
 
 ## Plantilla
 

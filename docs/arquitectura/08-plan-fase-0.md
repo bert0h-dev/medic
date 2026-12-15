@@ -7,10 +7,10 @@
 | # | Tarea | Terminado cuando… |
 |---|-------|-------------------|
 | 1.1 ✅ | Inicializar el monorepo (pnpm, Turborepo, TS estricto, ESLint + boundaries, Prettier, commitlint, Lefthook) | `pnpm lint && pnpm typecheck` pasan en vacío |
-| 1.2 | `infra/docker/compose.yml` con PostgreSQL, Redis, MinIO, Gotenberg, Mailpit | `pnpm dev:infra` levanta todo |
+| 1.2 | `infra/docker/compose.yml` con MinIO, Gotenberg y Mailpit; proyecto en **Neon** (ramas `dev` y `pruebas`, región `aws-us-west-2`) y base en **Upstash**; `.env` desde `.env.example` (ADR-010) | `pnpm dev:infra` levanta los servicios locales y la API alcanza Neon y Upstash |
 | 1.3 | `apps/api` con NestJS + Fastify, `main.api.ts` y `main.worker.ts`, configuración validada con Zod (variables de entorno) | La API responde `/salud/vivo` y `/salud/listo` |
-| 1.4 | Drizzle + roles `medic_owner`/`medic_app`, extensiones, esquemas por módulo, migración base | `pnpm db:migrate` crea los esquemas |
-| 1.5 | **Contexto de petición + transacción con `app.tenant_id`** (`nestjs-cls`) y helper `conTransaccion()` | Prueba de integración: sin tenant → 0 filas; tenant A no ve a B |
+| 1.4 | Drizzle + rol `medic_app` (creado por SQL; el dueño es el rol del proyecto Neon), extensiones, esquemas por módulo, migración base por el endpoint **directo** de Neon | `pnpm db:migrate` crea los esquemas en la rama `dev` |
+| 1.5 | **Contexto de petición + transacción con `app.tenant_id`** (`nestjs-cls`) y helper `conTransaccion()`, compatible con el pooler de Neon (sin estado de sesión) | Prueba de integración: sin tenant → 0 filas; tenant A no ve a B; también contra el endpoint con pooler de Neon |
 | 1.6 | Prueba de CI que falla si una tabla con `tenant_id` no tiene RLS forzado | Prueba en verde |
 | 1.7 | Plataforma: UUIDv7, folios, errores problem+json, logger con redacción, i18n del backend | Pruebas unitarias |
 | 1.8 | GitHub Actions: lint → typecheck → unitarias → integración (Testcontainers) | PR en verde |

@@ -125,7 +125,7 @@ Reglas:
 | **TypeScript** estricto | `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes` |
 | **ESLint** (flat config) + `eslint-plugin-boundaries` + **Prettier** | Calidad y fronteras de módulos |
 | **Vitest** | Pruebas unitarias (backend y frontend) |
-| **Testcontainers** | Pruebas de integración contra PostgreSQL 16 real (RLS, triggers y EXCLUDE incluidos) |
+| **Testcontainers** | Pruebas de integración contra PostgreSQL 17 real (misma versión mayor que Neon) (RLS, triggers y EXCLUDE incluidos) |
 | **Playwright** | E2E de los flujos críticos (agendar → check-in → cobro → consulta → firma → CFDI en sandbox) |
 | **Drizzle Kit** | Generación de migraciones (más SQL manual para RLS, triggers y políticas) |
 | **Lefthook** o Husky + lint-staged | *Hooks* de git: formato y lint en los archivos modificados |

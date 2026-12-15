@@ -10,13 +10,14 @@ Sistema para un centro médico ambulatorio de especialidades con 2 sedes (Rosari
 
 | Herramienta | Versión                                                |
 | ----------- | ------------------------------------------------------ |
-| Node.js     | 24 LTS o superior (ver `.nvmrc`)                       |
+| Node.js     | 26 LTS (ver `.nvmrc`)                                  |
 | pnpm        | 12 (se fija en `packageManager`; Corepack lo descarga) |
-| Docker      | Para la infraestructura local (desde la tarea 1.2)     |
+| Docker      | MinIO, Gotenberg y Mailpit locales; Testcontainers     |
 
 ## Primeros pasos
 
 ```bash
+cp .env.example .env   # y llena las URLs de Neon y Upstash
 pnpm install        # instala dependencias y los hooks de git (lefthook)
 pnpm check          # formato + lint + tipos + pruebas
 ```

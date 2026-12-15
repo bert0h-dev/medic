@@ -6,7 +6,7 @@
 
 | Tema | Regla |
 |------|-------|
-| Motor | PostgreSQL 16+. Extensiones: `pg_trgm`, `unaccent`, `btree_gist`, `pgcrypto`, `citext` |
+| Motor | PostgreSQL 17 (la misma versión mayor en Neon, Testcontainers y producción; ADR-010). Extensiones: `pg_trgm`, `unaccent`, `btree_gist`, `pgcrypto`, `citext` |
 | Esquemas | Uno por módulo (`identidad`, `organizacion`, `catalogos`, `pacientes`, `medicos`, `agenda`, `expediente`, `firma`, `caja`, `facturacion`, `notificaciones`, `auditoria`, `plataforma`, `reportes`) |
 | Nombres | `snake_case`, en español, singular para tablas (`paciente`), sin acentos ni ñ (`anio`, `nino`) |
 | Llave primaria | `id uuid` **UUIDv7** generado en la aplicación (ordenable por tiempo, no enumerable) |
