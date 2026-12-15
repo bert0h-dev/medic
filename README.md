@@ -19,18 +19,23 @@ Sistema para un centro médico ambulatorio de especialidades con 2 sedes (Rosari
 ```bash
 cp .env.example .env   # y llena las URLs de Neon y Upstash
 pnpm install        # instala dependencias y los hooks de git (lefthook)
+pnpm dev:infra      # MinIO, Gotenberg y Mailpit en Docker + bucket
+pnpm infra:verificar # revisa servicios locales, Neon y Upstash
 pnpm check          # formato + lint + tipos + pruebas
 ```
 
 ## Scripts
 
-| Script           | Qué hace                                                             |
-| ---------------- | -------------------------------------------------------------------- |
-| `pnpm check`     | Todo lo que corre el CI: `format:check`, `lint`, `typecheck`, `test` |
-| `pnpm lint`      | ESLint (incluye las reglas de fronteras entre módulos)               |
-| `pnpm typecheck` | TypeScript en modo estricto                                          |
-| `pnpm test`      | Pruebas con Vitest                                                   |
-| `pnpm format`    | Formatea con Prettier                                                |
+| Script                 | Qué hace                                                             |
+| ---------------------- | -------------------------------------------------------------------- |
+| `pnpm check`           | Todo lo que corre el CI: `format:check`, `lint`, `typecheck`, `test` |
+| `pnpm lint`            | ESLint (incluye las reglas de fronteras entre módulos)               |
+| `pnpm typecheck`       | TypeScript en modo estricto                                          |
+| `pnpm test`            | Pruebas con Vitest                                                   |
+| `pnpm format`          | Formatea con Prettier                                                |
+| `pnpm dev:infra`       | Levanta MinIO, Gotenberg y Mailpit (Docker) y crea el bucket         |
+| `pnpm dev:infra:down`  | Detiene los servicios locales                                        |
+| `pnpm infra:verificar` | Verifica MinIO, Gotenberg, Mailpit, Neon y Upstash                   |
 
 ## Estructura
 

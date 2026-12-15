@@ -81,7 +81,7 @@ flowchart TB
         WRK[worker<br/>NestJS<br/>BullMQ, outbox, cron]
     end
 
-    PG[(PostgreSQL 17<br/>Neon en dev/pruebas<br/>esquemas por módulo<br/>RLS por tenant)]
+    PG[(PostgreSQL 18<br/>Neon en dev/pruebas<br/>esquemas por módulo<br/>RLS por tenant)]
     RD[(Redis<br/>colas, caché,<br/>límite de peticiones)]
     S3[(Almacenamiento S3<br/>documentos, PDFs)]
     GOT[Gotenberg<br/>HTML → PDF]

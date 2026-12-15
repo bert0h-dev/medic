@@ -16,7 +16,12 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
-    "prepare": "lefthook install"
+    "prepare": "lefthook install",
+    "dev:infra": "docker compose -f infra/docker/compose.yml $([ -f .env ] && echo --env-file .env) up -d --wait && pnpm infra:preparar",
+    "dev:infra:down": "docker compose -f infra/docker/compose.yml down",
+    "dev:infra:logs": "docker compose -f infra/docker/compose.yml logs -f",
+    "infra:preparar": "pnpm --filter @medic/tools-infra preparar",
+    "infra:verificar": "pnpm --filter @medic/tools-infra verificar"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",

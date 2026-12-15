@@ -23,7 +23,7 @@
 ## Resumen de la arquitectura en una página
 
 - **Monolito modular** en **NestJS** (TypeScript) + SPA **React**. Un repositorio (pnpm + Turborepo), una imagen de backend que corre como `api` o como `worker`.
-- **PostgreSQL 17** (Neon en dev/pruebas) como fuente única de verdad: un esquema por módulo, **multi-tenant con Row-Level Security**, restricciones de exclusión para evitar citas empalmadas y bitácora particionada.
+- **PostgreSQL 18** (Neon en dev/pruebas) como fuente única de verdad: un esquema por módulo, **multi-tenant con Row-Level Security**, restricciones de exclusión para evitar citas empalmadas y bitácora particionada.
 - **Redis + BullMQ** para colas, recordatorios y el *outbox* de eventos de dominio.
 - **Almacenamiento con API S3** para documentos y PDFs (generados con **Gotenberg**).
 - **Portable entre nubes**; producción solo en **regiones de México** (ADR-004). En desarrollo y pruebas: **Neon** (PostgreSQL) y **Upstash** (Redis) con datos sintéticos (ADR-010).

@@ -53,6 +53,12 @@ Usar Neon o Upstash con **datos reales** en una región fuera de México **contr
 
 Mientras no se decida, **está prohibido cargar datos reales** (incluida la migración de pacientes) en Neon o Upstash.
 
+## Notas de implementación (2026-12-15)
+
+- El proyecto de Neon se creó en **`aws-us-east-2` (Ohio)** con **PostgreSQL 18** (la versión por defecto de Neon). Se acepta para `dev`/`pruebas` (solo datos sintéticos); la región de un proyecto Neon no se puede cambiar, y Oregon solo daría algo menos de latencia desde Baja California. **PostgreSQL 18** pasa a ser la versión mayor del proyecto (Testcontainers y producción incluidos).
+- Upstash solo acepta conexiones TLS: `REDIS_URL` debe empezar con `rediss://`. `pnpm infra:verificar` lo detecta.
+- `sslmode=verify-full` en las URLs de Neon (el driver `pg` ya trata `require` como `verify-full` y avisa del cambio futuro).
+
 ## Alternativas consideradas
 
 | Opción | Pros | Contras |

@@ -125,7 +125,7 @@ Reglas:
 | **TypeScript** estricto | `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes` |
 | **ESLint** (flat config) + `eslint-plugin-boundaries` + **Prettier** | Calidad y fronteras de módulos |
 | **Vitest** | Pruebas unitarias (backend y frontend) |
-| **Testcontainers** | Pruebas de integración contra PostgreSQL 17 real (misma versión mayor que Neon) (RLS, triggers y EXCLUDE incluidos) |
+| **Testcontainers** | Pruebas de integración contra PostgreSQL 18 real (misma versión mayor que Neon) (RLS, triggers y EXCLUDE incluidos) |
 | **Playwright** | E2E de los flujos críticos (agendar → check-in → cobro → consulta → firma → CFDI en sandbox) |
 | **Drizzle Kit** | Generación de migraciones (más SQL manual para RLS, triggers y políticas) |
 | **Lefthook** o Husky + lint-staged | *Hooks* de git: formato y lint en los archivos modificados |
@@ -135,7 +135,8 @@ Reglas:
 
 | Script | Qué hace |
 |--------|----------|
-| `pnpm dev:infra` | Levanta PostgreSQL, Redis, MinIO, Gotenberg y Mailpit |
+| `pnpm dev:infra` / `dev:infra:down` | Levanta / detiene MinIO, Gotenberg y Mailpit, y crea el bucket (PostgreSQL y Redis están en Neon y Upstash) |
+| `pnpm infra:verificar [--estricto]` | Verifica todos los servicios, incluida la compatibilidad del pooler de Neon con el contexto de tenant |
 | `pnpm dev` | API, worker y web con recarga en caliente |
 | `pnpm db:migrate` / `db:generate` / `db:seed` / `db:reset` | Base de datos |
 | `pnpm test` / `test:int` / `test:e2e` | Pruebas |

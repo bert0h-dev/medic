@@ -1,0 +1,46 @@
+# Servicios locales de desarrollo (tarea 1.2 · ADR-010).
+# PostgreSQL y Redis NO corren aquí: se usan Neon y Upstash (ver .env.example).
+# Uso: pnpm dev:infra  |  pnpm dev:infra:down
+name: medic
+
+services:
+  # Almacenamiento compatible con S3 (documentos, PDFs).
+  # La imagen comunitaria minio/minio dejó de publicarse en 2025; Chainguard mantiene una gratuita.
+  s3:
+    image: cgr.dev/chainguard/minio:latest
+    command: ['server', '/data', '--console-address', ':9001']
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY:-minio}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:-minio-secreto}
+    ports:
+      - '127.0.0.1:9000:9000' # API S3
+      - '127.0.0.1:9001:9001' # consola web
+    volumes:
+      - s3-datos:/data
+    # Sin healthcheck: la imagen es mínima (sin curl ni shell). `pnpm infra:preparar` espera a que responda.
+
+  # HTML → PDF (recetas, tickets, cortes, CFDI)
+  gotenberg:
+    image: gotenberg/gotenberg:8
+    ports:
+      - '127.0.0.1:3001:3000'
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', 'http://localhost:3000/health']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Captura de correos en desarrollo (UI en http://localhost:8025)
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - '127.0.0.1:1025:1025' # SMTP
+      - '127.0.0.1:8025:8025' # UI y API
+    healthcheck:
+      test: ['CMD', '/mailpit', 'readyz']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  s3-datos:

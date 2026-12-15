@@ -16,9 +16,9 @@ Un ambiente de **capacitación** puede levantarse bajo demanda con la misma rece
 
 | Servicio | Imagen | Puerto |
 |----------|--------|--------|
-| `minio` | `minio/minio` (API S3) | 9000 / 9001 |
-| `gotenberg` | `gotenberg/gotenberg:8` | 3001 |
-| `mailpit` | `axllent/mailpit` (captura de correos) | 8025 |
+| `s3` | `cgr.dev/chainguard/minio` (API S3). La imagen comunitaria `minio/minio` dejó de publicarse en octubre de 2025 | 9000 / 9001 |
+| `gotenberg` | `gotenberg/gotenberg:8` | 3001 → 3000 |
+| `mailpit` | `axllent/mailpit` (captura de correos) | 1025 (SMTP) / 8025 (UI) |
 | `api` / `worker` / `web` | Se ejecutan con `pnpm dev` (recarga en caliente), no en contenedor | 3000 / — / 5173 |
 
 PostgreSQL y Redis **no** corren en Compose: se usan Neon (rama `dev`) y Upstash con las URLs de `.env` (ADR-010). Las pruebas de integración levantan su propio PostgreSQL con Testcontainers. `pnpm dev:infra` levanta los servicios locales; `pnpm db:migrate && pnpm db:seed` deja la rama de Neon con el tenant de demostración.
@@ -50,7 +50,7 @@ flowchart TB
 |------------|--------------------|------------------------|---------------------------|
 | Contenedores | ECS Fargate | Container Apps | Cloud Run (servicios) + Cloud Run Jobs |
 | Balanceador / TLS | ALB + ACM | Ingreso de Container Apps | HTTPS Load Balancer o el dominio de Cloud Run |
-| PostgreSQL | RDS PostgreSQL 17 (Single-AZ al inicio → Multi-AZ) | Flexible Server | Cloud SQL |
+| PostgreSQL | RDS PostgreSQL 18 (Single-AZ al inicio → Multi-AZ) | Flexible Server | Cloud SQL |
 | Redis | ElastiCache (t4g.micro) | Azure Cache for Redis (Basic C0) | Memorystore (Basic) |
 | Objetos | S3 | Blob Storage | Cloud Storage |
 | Llaves / secretos | KMS + Secrets Manager | Key Vault | Cloud KMS + Secret Manager |
