@@ -1,0 +1,7 @@
+pnpm-lock.yaml
+dist/
+coverage/
+.turbo/
+# La documentación se formatea a mano (tablas largas y diagramas Mermaid)
+analisis/
+docs/

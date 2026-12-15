@@ -1,0 +1,49 @@
+# medic · Sistema de gestión para el Centro Médico del Pacífico
+
+Sistema para un centro médico ambulatorio de especialidades con 2 sedes (Rosarito y Zona Río, Tijuana): pacientes, expediente clínico electrónico, agenda, caja y facturación CFDI 4.0; después, portal del paciente, farmacia, laboratorio e imagen.
+
+- **Análisis funcional**: [`analisis/`](analisis/00-INDICE.md)
+- **Arquitectura y decisiones (ADR)**: [`docs/`](docs/README.md)
+- **Plan actual**: [Fase 0 · Cimientos](docs/arquitectura/08-plan-fase-0.md)
+
+## Requisitos
+
+| Herramienta | Versión                                                |
+| ----------- | ------------------------------------------------------ |
+| Node.js     | 24 LTS o superior (ver `.nvmrc`)                       |
+| pnpm        | 12 (se fija en `packageManager`; Corepack lo descarga) |
+| Docker      | Para la infraestructura local (desde la tarea 1.2)     |
+
+## Primeros pasos
+
+```bash
+pnpm install        # instala dependencias y los hooks de git (lefthook)
+pnpm check          # formato + lint + tipos + pruebas
+```
+
+## Scripts
+
+| Script           | Qué hace                                                             |
+| ---------------- | -------------------------------------------------------------------- |
+| `pnpm check`     | Todo lo que corre el CI: `format:check`, `lint`, `typecheck`, `test` |
+| `pnpm lint`      | ESLint (incluye las reglas de fronteras entre módulos)               |
+| `pnpm typecheck` | TypeScript en modo estricto                                          |
+| `pnpm test`      | Pruebas con Vitest                                                   |
+| `pnpm format`    | Formatea con Prettier                                                |
+
+## Estructura
+
+```
+apps/        # api (NestJS), web (React), portal (fase 2)
+packages/    # shared (tipos y esquemas), ui, i18n
+infra/       # docker, terraform
+tools/       # semillas y migración de datos
+analisis/    # análisis funcional
+docs/        # arquitectura y ADRs
+```
+
+## Convenciones
+
+- Commits: [Conventional Commits](https://www.conventionalcommits.org/es/) en español, p. ej. `feat(agenda): política de no-show`. Los valida `commitlint` en el hook `commit-msg`.
+- Términos de negocio en español; términos técnicos del framework en inglés. Ver [docs/arquitectura/07](docs/arquitectura/07-estructura-del-monorepo.md).
+- Un módulo del backend solo importa la API pública (`index.ts`) de otro módulo. ESLint lo verifica.

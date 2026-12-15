@@ -1,0 +1,15 @@
+# Hooks de git. Se instalan con `pnpm install` (script "prepare").
+pre-commit:
+  parallel: true
+  jobs:
+    - name: formato
+      glob: '*.{ts,tsx,js,mjs,cjs,json,yml,yaml,css}'
+      run: pnpm exec prettier --check {staged_files}
+    - name: lint
+      glob: '*.{ts,tsx}'
+      run: pnpm exec eslint --no-warn-ignored {staged_files}
+
+commit-msg:
+  jobs:
+    - name: commitlint
+      run: pnpm exec commitlint --edit {1}

@@ -1,0 +1,204 @@
+# 03 · Seguridad y control de acceso
+
+## 1. Capas de defensa
+
+```mermaid
+flowchart LR
+    A[TLS + HSTS<br/>proxy] --> B[Rate limiting<br/>Redis]
+    B --> C[Autenticación<br/>sesión + 2FA]
+    C --> D[Contexto de petición<br/>tenant, sede, usuario]
+    D --> E[Guard de permisos<br/>RBAC]
+    E --> F[Guard de acceso clínico<br/>relación + confidencialidad]
+    F --> G[Servicio de dominio<br/>reglas de negocio]
+    G --> H[PostgreSQL<br/>RLS + triggers + CHECK]
+    G --> I[Bitácora<br/>append-only]
+```
+
+## 2. Autenticación del personal (ADR-007)
+
+| Aspecto | Diseño |
+|---------|--------|
+| Credenciales | Correo + contraseña. **Argon2id** (memoria 64 MB, t=3). Mínimo 12 caracteres; se rechazan contraseñas filtradas conocidas (lista local de las más comunes) |
+| 2FA | **TOTP obligatorio** para todo el personal (Google Authenticator, Microsoft Authenticator, etc.) + 10 códigos de recuperación de un solo uso (guardados con hash) |
+| Sesión | Token opaco aleatorio de 256 bits en cookie `HttpOnly; Secure; SameSite=Strict; Path=/api`. En la BD y en Redis solo se guarda su **SHA-256** |
+| Expiración | Por inactividad: 15 min en roles clínicos y de caja, 30 min en administración (configurable por rol). Absoluta: 12 h |
+| Bloqueo | 5 intentos fallidos → bloqueo de 15 min, con aumento progresivo; alerta al administrador tras 3 bloqueos en 24 h |
+| CSRF | `SameSite=Strict` + encabezado `X-Requested-With` obligatorio en peticiones que modifican |
+| Cambio de usuario | En estaciones compartidas (recepción), "cambiar usuario" cierra la sesión anterior sin recargar la aplicación |
+| Recuperación | Enlace de un solo uso (30 min) al correo; exige 2FA para completarse. Si se perdió el 2FA, lo restablece un administrador con registro en bitácora |
+| Sede activa | El usuario elige su sede activa al entrar (si tiene varias); queda en la sesión y define qué datos operativos ve |
+
+El **portal del paciente** (fase 2) usará otro esquema de autenticación: OTP por WhatsApp o correo + sesión propia, separada de la del personal.
+
+## 3. Contexto de petición
+
+Un *middleware* construye el contexto (guardado con `nestjs-cls` en AsyncLocalStorage) y lo usan todas las capas:
+
+```ts
+interface ContextoPeticion {
+  tenantId: string;
+  usuarioId: string;
+  sesionId: string;
+  sedeActivaId: string;
+  sedesPermitidas: string[];
+  permisos: Set<string>;          // efectivos para la sede activa
+  roles: string[];
+  descuentoMaxPct: number;        // el máximo de sus roles
+  medicoId?: string;
+  ip: string;
+  userAgent: string;
+  idioma: 'es' | 'en';
+  tx?: Transaccion;               // transacción abierta con app.tenant_id fijado
+}
+```
+
+Los permisos efectivos se calculan al iniciar sesión y se guardan en caché (Redis) por sesión; cambiar roles invalida esa caché.
+
+## 4. Autorización (RBAC)
+
+### 4.1 Formato de permisos
+
+`modulo.recurso.accion` → por ejemplo, `agenda.cita.crear`, `expediente.nota.firmar`, `caja.descuento.autorizar`.
+
+En los controladores:
+
+```ts
+@Post(':id/firmar')
+@RequierePermiso('expediente.nota.firmar')
+@AccesoClinico({ pacienteDesde: 'nota' })   // guard de la sección 5
+firmar(@Param('id') id: string, @Body() dto: FirmarNotaDto) { ... }
+```
+
+### 4.2 Catálogo de permisos del MVP
+
+| Módulo | Permisos |
+|--------|----------|
+| identidad | `identidad.usuario.{leer,crear,editar,bloquear}`, `identidad.rol.{leer,administrar}`, `identidad.acceso_emergencia.{solicitar,revisar}` |
+| organizacion | `organizacion.sede.administrar`, `organizacion.recurso.administrar`, `organizacion.configuracion.administrar` |
+| catalogos | `catalogos.servicio.{leer,administrar}`, `catalogos.precio.{leer,administrar}`, `catalogos.impuesto.administrar` |
+| pacientes | `pacientes.paciente.{leer,crear,editar,fusionar}`, `pacientes.confidencialidad.administrar`, `pacientes.consentimiento.registrar` |
+| medicos | `medicos.medico.{leer,administrar}`, `medicos.esquema_pago.{leer,administrar}` |
+| agenda | `agenda.cita.{leer,crear,editar,cancelar,checkin,sobrecupo}`, `agenda.cita.leer_todas` (agenda de otros médicos), `agenda.horario.administrar`, `agenda.politica.administrar`, `agenda.no_show.condonar` |
+| expediente | `expediente.leer`, `expediente.leer_todos` (sin relación de atención), `expediente.nota.{crear,firmar,cofirmar}`, `expediente.signos.registrar`, `expediente.receta.{crear,firmar}`, `expediente.orden.crear`, `expediente.documento.{subir,leer}`, `expediente.nota.liberar_paciente`, `expediente.exportar` |
+| caja | `caja.cargo.{leer,crear_manual,cancelar}`, `caja.pago.{registrar,cancelar}`, `caja.descuento.aplicar`, `caja.turno.{abrir,cerrar,ver_todos}`, `caja.tipo_cambio.capturar`, `caja.excepcion_checkin.autorizar` |
+| facturacion | `facturacion.cfdi.{emitir,cancelar,leer}`, `facturacion.global.emitir`, `facturacion.emisor.administrar`, `facturacion.exportar` |
+| notificaciones | `notificaciones.plantilla.administrar`, `notificaciones.mensaje.leer` |
+| reportes | `reportes.operativos.leer`, `reportes.financieros.leer`, `reportes.clinicos.leer`, `reportes.propios.leer` |
+| auditoria | `auditoria.evento.leer` |
+
+### 4.3 Roles de sistema (sembrados)
+
+| Rol | Permisos (resumen) | Descuento máx. |
+|-----|--------------------|:--------------:|
+| `administrador` | Todos los de administración, catálogos, usuarios, reportes, auditoría. **Sin** acceso clínico | sin límite |
+| `director_medico` | `expediente.leer_todos` (con bitácora), auditoría, reportes clínicos, revisión de accesos de emergencia, administración de plantillas, confidencialidad | sin límite |
+| `gerente_sede` | Agenda, caja (todos los turnos de su sede), reportes operativos y financieros de su sede, condonar no-show, autorizar excepciones de check-in | 20 % |
+| `medico` | Su agenda, expediente de sus pacientes, notas, firmar, recetas, órdenes, liberar notas, reportes propios | 0 % |
+| `medico_pasante` | Igual que médico pero **sin** `expediente.nota.firmar` definitivo: su firma deja la nota en `pendiente_cofirma`; sin `expediente.receta.firmar` (la receta la firma el titular) | 0 % |
+| `enfermeria` | Leer resumen clínico, registrar signos vitales y alergias, ver el tablero | 0 % |
+| `recepcion` | Pacientes (crear/editar), agenda completa de la sede, check-in, consentimientos, registrar pagos, abrir/cerrar su turno | 10 % |
+| `cajero` | Caja, pagos, turnos propios, CFDI | 10 % |
+| `auditor` | Solo lectura de bitácora y reportes | — |
+
+Un usuario puede tener varios roles (por ejemplo, el director médico también es `medico`). Los permisos se suman; el descuento máximo es el mayor entre sus roles.
+
+## 5. Acceso clínico: relación de atención y confidencialidad
+
+El guard `@AccesoClinico` resuelve el paciente al que pertenece el recurso y evalúa:
+
+```mermaid
+flowchart TD
+    S[Petición sobre datos clínicos<br/>del paciente P] --> A{¿Tiene permiso<br/>expediente.leer?}
+    A -- No --> X[403]
+    A -- Sí --> N{Nivel de confidencialidad<br/>del paciente P}
+    N -- normal --> R{¿Relación de atención?<br/>cita en ±12 meses, encuentro<br/>o autor de alguna nota}
+    R -- Sí --> OK[Permitir + bitácora 'leer']
+    R -- No --> T{¿expediente.leer_todos?}
+    T -- Sí --> OK
+    T -- No --> E{¿Acceso de emergencia<br/>vigente?}
+    N -- restringido --> L{¿Médico tratante con relación<br/>o en acceso_autorizado?}
+    L -- Sí --> OK
+    L -- No --> E
+    N -- personal --> P2{¿En acceso_autorizado<br/>o director médico?}
+    P2 -- Sí --> OK
+    P2 -- No --> E
+    E -- Sí --> OK2[Permitir + bitácora<br/>'acceso_emergencia']
+    E -- No --> X2[403 con opción de<br/>'Solicitar acceso de emergencia']
+```
+
+Además, a **nivel de nota**: una nota con `nivel_confidencialidad = restringido` (todas las de Psicología por defecto) solo la ven su autor, los médicos de la misma especialidad con relación de atención y el director médico. El resto del personal ve que existe un encuentro de "Atención confidencial", pero no su contenido.
+
+**Datos clínicos por rol**: caja y recepción **nunca** reciben diagnósticos ni notas; sus endpoints devuelven DTOs sin campos clínicos (no basta con ocultarlos en la interfaz).
+
+**Acceso de emergencia**: requiere un motivo de al menos 20 caracteres, dura 4 h, notifica al director médico, queda pendiente de revisión y aparece en el reporte de accesos.
+
+## 6. Bitácora de auditoría
+
+| Se registra | Ejemplos |
+|-------------|----------|
+| Autenticación | login, login fallido, logout, 2FA restablecido, sesión expirada |
+| **Lectura clínica** | Abrir expediente, ver nota, descargar adjunto, imprimir, exportar |
+| Escritura clínica | Crear, editar borrador, firmar, co-firmar, addendum, liberar al paciente |
+| Finanzas | Cargo manual, descuento (con autorizador), cancelación, pago, corte, CFDI emitido/cancelado |
+| Configuración | Cambios de precios, impuestos, políticas, roles, permisos, plantillas |
+| Datos personales | Alta/edición de paciente, fusión, consentimiento, solicitud ARCO |
+
+Implementación:
+- `AuditoriaService.registrar()` escribe en la **misma transacción** que el cambio (si la transacción falla, no queda una bitácora falsa).
+- Las lecturas se registran con un *interceptor* en los endpoints marcados con `@AuditarLectura('expediente')`.
+- `antes` y `despues` guardan solo los campos modificados; nunca contraseñas, secretos TOTP ni tokens.
+- **Sellado**: el job `auditoria.sellar` toma, por tenant y en orden de `id` (UUIDv7), los eventos sin sellar y calcula `hash = SHA-256(hash_previo || json_canonico(evento))`. Un verificador recalcula la cadena y detecta cualquier alteración o hueco.
+
+## 7. Firma electrónica (resumen; ver ADR-005)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor M as Médico
+    participant API
+    participant FIR as Módulo firma
+    participant KMS
+    participant TSA as TSA / PSC
+    M->>API: Firmar nota (PIN)
+    API->>API: Contenido canónico (JSON canónico) → SHA-256
+    API->>FIR: firmar(hash, pin)
+    FIR->>KMS: Desenvolver DEK
+    FIR->>FIR: Derivar clave del PIN (Argon2id) → descifrar llave privada (en memoria)
+    FIR->>FIR: Firma CMS (RSA-PSS / ECDSA P-256) + certificado
+    FIR-->>API: firma_id (llave descartada de memoria)
+    API->>API: Nota → firmada (misma transacción) + outbox firma.documento.firmado
+    Note over API,TSA: Asíncrono (worker)
+    API->>TSA: Solicitud de sello RFC 3161 / NOM-151 (por documento o lote)
+    TSA-->>API: Token de sello → firma.sello_tiempo
+```
+
+- PIN de 6 dígitos o más; 5 intentos fallidos bloquean la firma (no la sesión) hasta que un administrador la desbloquee.
+- Olvidar el PIN = revocar el certificado y emitir uno nuevo (la llave anterior no se puede recuperar, por diseño).
+- Los PDFs firmados llevan un QR a `/verificar/{token}` que muestra firmante, cédula, fecha, hash y estado del sello (sin datos clínicos).
+
+## 8. Protección de datos
+
+| Medida | Detalle |
+|--------|---------|
+| Cifrado en tránsito | TLS 1.2+ en todo; TLS también entre la API y la BD/Redis administrados |
+| Cifrado en reposo | Disco de la BD, respaldos y bucket cifrados por el proveedor (llaves administradas) |
+| Cifrado de campos | Secreto TOTP, llaves de firma y credenciales de integraciones cifrados en la aplicación (AES-256-GCM, llave en KMS) |
+| Archivos | Bucket privado; descargas mediante **URL firmadas de 5 min** generadas tras verificar el acceso clínico; cada descarga queda en bitácora |
+| Logs | Logger con lista de campos a redactar (`password`, `pin`, `token`, `contenido`, `diagnostico`, `curp`, …); los logs nunca llevan cuerpos de petición clínicos |
+| WhatsApp / correo | Solo avisos y enlaces; jamás diagnósticos, resultados ni nombres de estudios sensibles |
+| Exportaciones | Excel/PDF con datos personales: permiso específico + bitácora + marca de agua con usuario y fecha |
+| Ambientes | Desarrollo y pruebas solo con datos sintéticos; restaurar producción en otro ambiente requiere anonimizar |
+| Dependencias | `pnpm audit`, Dependabot y escaneo de imágenes (Trivy) en CI |
+| Encabezados | CSP estricta, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, sin `X-Powered-By` |
+| Límite de peticiones | Login: 10/min por IP y 5/min por cuenta; API general: 300/min por sesión; webhooks: por proveedor |
+
+## 9. Checklist de seguridad antes de producción
+
+- [ ] Todas las tablas con `tenant_id` tienen RLS habilitado y forzado (prueba automatizada).
+- [ ] Pruebas E2E de acceso: médico sin relación → 403; caja → DTO sin datos clínicos; pasante → no puede firmar en definitiva.
+- [ ] La nota firmada no se puede modificar ni con SQL directo del rol `medic_app`.
+- [ ] La cadena de la bitácora se verifica sin errores.
+- [ ] Respaldo restaurado con éxito en un ambiente aislado.
+- [ ] Pentest externo (o al menos OWASP ZAP + revisión con OWASP ASVS nivel 2).
+- [ ] Aviso de privacidad actualizado con los encargados (nube, Meta, PAC, PSC, correo).
+- [ ] Procedimiento de respuesta a incidentes y de notificación de vulneraciones documentado.

@@ -1,0 +1,32 @@
+# dependencias
+node_modules/
+.pnpm-store/
+
+# builds y cachés
+dist/
+build/
+coverage/
+.turbo/
+*.tsbuildinfo
+.eslintcache
+
+# entorno y secretos
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.cer
+
+# editores / SO
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# logs
+*.log
+npm-debug.log*
+pnpm-debug.log*

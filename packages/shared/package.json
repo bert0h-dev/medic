@@ -1,0 +1,18 @@
+{
+  "name": "@medic/shared",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Tipos, esquemas y utilidades compartidas entre backend y frontend",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
+  }
+}
