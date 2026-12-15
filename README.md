@@ -22,20 +22,22 @@ pnpm install        # instala dependencias y los hooks de git (lefthook)
 pnpm dev:infra      # MinIO, Gotenberg y Mailpit en Docker + bucket
 pnpm infra:verificar # revisa servicios locales, Neon y Upstash
 pnpm check          # formato + lint + tipos + pruebas
+pnpm dev            # API en http://localhost:3000 (salud: /salud/vivo, /salud/listo)
 ```
 
 ## Scripts
 
-| Script                 | Qué hace                                                             |
-| ---------------------- | -------------------------------------------------------------------- |
-| `pnpm check`           | Todo lo que corre el CI: `format:check`, `lint`, `typecheck`, `test` |
-| `pnpm lint`            | ESLint (incluye las reglas de fronteras entre módulos)               |
-| `pnpm typecheck`       | TypeScript en modo estricto                                          |
-| `pnpm test`            | Pruebas con Vitest                                                   |
-| `pnpm format`          | Formatea con Prettier                                                |
-| `pnpm dev:infra`       | Levanta MinIO, Gotenberg y Mailpit (Docker) y crea el bucket         |
-| `pnpm dev:infra:down`  | Detiene los servicios locales                                        |
-| `pnpm infra:verificar` | Verifica MinIO, Gotenberg, Mailpit, Neon y Upstash                   |
+| Script                 | Qué hace                                                                    |
+| ---------------------- | --------------------------------------------------------------------------- |
+| `pnpm dev`             | API con recarga en caliente (worker: `pnpm --filter @medic/api dev:worker`) |
+| `pnpm check`           | Todo lo que corre el CI: `format:check`, `lint`, `typecheck`, `test`        |
+| `pnpm lint`            | ESLint (incluye las reglas de fronteras entre módulos)                      |
+| `pnpm typecheck`       | TypeScript en modo estricto                                                 |
+| `pnpm test`            | Pruebas con Vitest                                                          |
+| `pnpm format`          | Formatea con Prettier                                                       |
+| `pnpm dev:infra`       | Levanta MinIO, Gotenberg y Mailpit (Docker) y crea el bucket                |
+| `pnpm dev:infra:down`  | Detiene los servicios locales                                               |
+| `pnpm infra:verificar` | Verifica MinIO, Gotenberg, Mailpit, Neon y Upstash                          |
 
 ## Estructura
 

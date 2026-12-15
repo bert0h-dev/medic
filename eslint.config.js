@@ -50,6 +50,13 @@ export default defineConfig(
     languageOptions: { globals: globals.node },
   },
 
+  // NestJS declara sus opciones como clases (NestApplicationOptions, etc.) y se
+  // usan con objetos literales; la regla no admite excepciones, así que se apaga en el backend
+  {
+    files: ['apps/api/**/*.ts'],
+    rules: { '@typescript-eslint/no-unsafe-class-instance-assignment': 'off' },
+  },
+
   // Pruebas: se relajan algunas reglas estrictas
   {
     files: ['**/*.test.ts', '**/*.spec.ts', '**/test/**/*.ts'],

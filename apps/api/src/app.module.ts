@@ -1,0 +1,17 @@
+import { type DynamicModule, Module } from '@nestjs/common';
+
+import { type Config } from './plataforma/config/config.js';
+import { ConfiguracionModule } from './plataforma/config/configuracion.module.js';
+import { ConexionesModule } from './plataforma/conexiones/conexiones.module.js';
+import { SaludModule } from './plataforma/salud/salud.module.js';
+
+/** Módulo raíz del proceso `api` (HTTP). Los módulos de dominio se agregan aquí. */
+@Module({})
+export class AppModule {
+  static con(config: Config): DynamicModule {
+    return {
+      module: AppModule,
+      imports: [ConfiguracionModule.con(config), ConexionesModule, SaludModule],
+    };
+  }
+}

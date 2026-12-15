@@ -11,8 +11,9 @@ medic/
 │   │   ├── src/
 │   │   │   ├── main.api.ts           # arranque HTTP
 │   │   │   ├── main.worker.ts        # arranque de colas, outbox y cron
-│   │   │   ├── app.module.ts
-│   │   │   ├── plataforma/           # contexto, tx, outbox, folios, archivos, pdf, i18n, errores
+│   │   │   ├── app.module.ts         # raíz del proceso api
+│   │   │   ├── worker.module.ts      # raíz del proceso worker
+│   │   │   ├── plataforma/           # config, conexiones, salud, contexto, tx, outbox, folios, archivos, pdf, i18n, errores
 │   │   │   └── modulos/
 │   │   │       ├── identidad/
 │   │   │       ├── organizacion/
@@ -137,7 +138,7 @@ Reglas:
 |--------|----------|
 | `pnpm dev:infra` / `dev:infra:down` | Levanta / detiene MinIO, Gotenberg y Mailpit, y crea el bucket (PostgreSQL y Redis están en Neon y Upstash) |
 | `pnpm infra:verificar [--estricto]` | Verifica todos los servicios, incluida la compatibilidad del pooler de Neon con el contexto de tenant |
-| `pnpm dev` | API, worker y web con recarga en caliente |
+| `pnpm dev` | API (y luego web) con recarga en caliente; el worker: `pnpm --filter @medic/api dev:worker` |
 | `pnpm db:migrate` / `db:generate` / `db:seed` / `db:reset` | Base de datos |
 | `pnpm test` / `test:int` / `test:e2e` | Pruebas |
 | `pnpm lint` / `typecheck` | Calidad |

@@ -1,0 +1,36 @@
+{
+  "name": "@medic/api",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Backend NestJS (procesos api y worker)",
+  "type": "module",
+  "scripts": {
+    "dev": "nest start --watch --env-file ../../.env",
+    "dev:worker": "nest start --watch --entryFile main.worker --env-file ../../.env",
+    "build": "nest build",
+    "start": "node dist/main.api.js",
+    "start:worker": "node dist/main.worker.js",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1189.0",
+    "@nestjs/common": "^12.6.3",
+    "@nestjs/core": "^12.6.3",
+    "@nestjs/platform-fastify": "^12.6.3",
+    "fastify": "^5.12.9",
+    "ioredis": "^6.1.1",
+    "pg": "^8.23.1",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "^12.0.15",
+    "@nestjs/schematics": "^12.0.17",
+    "@nestjs/testing": "^12.6.3",
+    "@types/pg": "^8.23.1",
+    "vitest": "^5.1.2"
+  }
+}
