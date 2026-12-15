@@ -4,3 +4,4 @@ packages:
   - 'tools/*'
 allowBuilds:
   lefthook: true
+  esbuild: false

@@ -1,0 +1,34 @@
+{
+  "id": "e6db8a30-6105-431c-81bc-497501d309ea",
+  "prevId": "b98807c6-188e-4d9d-ba47-15deefa1a966",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {},
+  "enums": {},
+  "schemas": {
+    "agenda": "agenda",
+    "auditoria": "auditoria",
+    "caja": "caja",
+    "catalogos": "catalogos",
+    "expediente": "expediente",
+    "facturacion": "facturacion",
+    "firma": "firma",
+    "identidad": "identidad",
+    "medicos": "medicos",
+    "notificaciones": "notificaciones",
+    "organizacion": "organizacion",
+    "pacientes": "pacientes",
+    "plataforma": "plataforma",
+    "reportes": "reportes",
+    "staging": "staging"
+  },
+  "views": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

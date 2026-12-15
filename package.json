@@ -21,7 +21,9 @@
     "dev:infra:down": "docker compose -f infra/docker/compose.yml down",
     "dev:infra:logs": "docker compose -f infra/docker/compose.yml logs -f",
     "infra:preparar": "pnpm --filter @medic/tools-infra preparar",
-    "infra:verificar": "pnpm --filter @medic/tools-infra verificar"
+    "infra:verificar": "pnpm --filter @medic/tools-infra verificar",
+    "db:generate": "pnpm --filter @medic/api db:generate",
+    "db:migrate": "pnpm --filter @medic/api db:migrate"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",

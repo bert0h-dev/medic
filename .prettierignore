@@ -5,3 +5,4 @@ coverage/
 # La documentación se formatea a mano (tablas largas y diagramas Mermaid)
 analisis/
 docs/
+apps/api/db/migraciones/meta/
