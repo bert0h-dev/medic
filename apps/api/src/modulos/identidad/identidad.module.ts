@@ -1,16 +1,25 @@
 import { type MiddlewareConsumer, Module, type NestModule, RequestMethod } from '@nestjs/common';
 
+import { APP_GUARD } from '@nestjs/core';
+
 import { AuthService } from './aplicacion/auth.service.js';
 import { SegundoFactorService } from './aplicacion/segundo-factor.service.js';
+import { PermisosService } from './aplicacion/permisos.service.js';
 import { SesionesService } from './aplicacion/sesiones.service.js';
+import { AccesoGuard } from './http/acceso.guard.js';
 import { AuthController } from './http/auth.controller.js';
 import { SesionMiddleware } from './http/sesion.middleware.js';
-import { SesionRequerida } from './http/sesion-requerida.guard.js';
 
 @Module({
   controllers: [AuthController],
-  providers: [AuthService, SegundoFactorService, SesionesService, SesionRequerida],
-  exports: [SesionRequerida],
+  providers: [
+    AuthService,
+    SegundoFactorService,
+    SesionesService,
+    PermisosService,
+    { provide: APP_GUARD, useClass: AccesoGuard },
+  ],
+  exports: [PermisosService],
 })
 export class IdentidadModule implements NestModule {
   configure(consumer: MiddlewareConsumer): void {

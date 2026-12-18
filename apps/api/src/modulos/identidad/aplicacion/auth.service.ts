@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { type Idioma } from '@medic/shared';
-import { and, eq, isNull, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { type Redis } from 'ioredis';
 import { z } from 'zod';
 
@@ -10,10 +10,11 @@ import { CONFIG } from '../../../plataforma/config/configuracion.module.js';
 import { REDIS } from '../../../plataforma/conexiones/conexiones.module.js';
 import { ErrorNegocio } from '../../../plataforma/errores/error-negocio.js';
 import { limitarPeticiones } from '../../../plataforma/http/limite-peticiones.js';
-import { tenant } from '../../organizacion/index.js';
+import { sede, tenant } from '../../organizacion/index.js';
 import { minutosDeBloqueo, registrarFallo } from '../dominio/bloqueo.js';
 import { verificarContrasena } from '../infra/contrasenas.js';
 import { sesion, usuario } from '../infra/tablas.js';
+import { type AccesoEfectivo } from './permisos.service.js';
 import {
   type DatosSesion,
   EXPIRACION_ABSOLUTA_MS,
@@ -45,6 +46,21 @@ export interface UsuarioPublico {
   apellidos: string;
   email: string;
   idioma: Idioma;
+}
+
+interface SedePublica {
+  id: string;
+  codigo: string;
+  nombre: string;
+}
+
+export interface CuerpoYo {
+  usuario: UsuarioPublico;
+  sedeActiva: SedePublica | null;
+  sedes: SedePublica[];
+  roles: string[];
+  permisos: string[];
+  descuentoMaxPct: string;
 }
 
 const LIMITE_LOGIN_POR_IP = 10;
@@ -170,6 +186,7 @@ export class AuthService {
           idioma: u.idioma as Idioma,
           inactividadMin,
           segundoFactorPendiente: true,
+          sedeActivaId: null,
           expiraEn,
         },
         segundoFactor: u.totpActivo ? 'verificar' : 'configurar',
@@ -181,12 +198,27 @@ export class AuthService {
     await this.sesiones.revocar(token, sesionId);
   }
 
-  async yo(usuarioId: string): Promise<UsuarioPublico> {
-    const [u] = await this.bd.conTransaccion((tx) =>
-      tx.select().from(usuario).where(eq(usuario.id, usuarioId)),
-    );
-    if (!u) throw new ErrorNegocio('NO_AUTENTICADO', 401);
-    return aPublico(u);
+  /** Cuerpo de GET /auth/yo y POST /auth/sede-activa. */
+  async yo(usuarioId: string, acceso: AccesoEfectivo): Promise<CuerpoYo> {
+    return this.bd.conTransaccion(async (tx) => {
+      const [u] = await tx.select().from(usuario).where(eq(usuario.id, usuarioId));
+      if (!u) throw new ErrorNegocio('NO_AUTENTICADO', 401);
+      const sedes = acceso.sedesPermitidas.length
+        ? await tx
+            .select({ id: sede.id, codigo: sede.codigo, nombre: sede.nombre })
+            .from(sede)
+            .where(inArray(sede.id, acceso.sedesPermitidas))
+            .orderBy(asc(sede.codigo))
+        : [];
+      return {
+        usuario: aPublico(u),
+        sedeActiva: sedes.find((s) => s.id === acceso.sedeActivaId) ?? null,
+        sedes,
+        roles: acceso.roles,
+        permisos: acceso.permisos,
+        descuentoMaxPct: acceso.descuentoMaxPct,
+      };
+    });
   }
 }
 

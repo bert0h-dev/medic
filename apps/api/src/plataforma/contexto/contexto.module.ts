@@ -12,6 +12,14 @@ export interface ContextoPeticion extends ClsStore {
   segundoFactorPendiente?: boolean;
   /** Lo fija la sesión; sin valor se usa `es`. */
   idioma?: Idioma;
+  /** Sede con la que trabaja la sesión; sin valor hasta elegirla (varias sedes permitidas). */
+  sedeActivaId?: string;
+  sedesPermitidas?: string[];
+  /** Permisos efectivos del usuario en la sede activa (`modulo.recurso.accion`). */
+  permisos?: string[];
+  roles?: string[];
+  /** Mayor descuento entre sus roles; string porque es numeric (ADR-006). */
+  descuentoMaxPct?: string;
 }
 
 /** Contexto por petición (AsyncLocalStorage). En el worker no se monta middleware: los jobs usan `cls.run()`. */

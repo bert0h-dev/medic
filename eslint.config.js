@@ -121,6 +121,25 @@ export default defineConfig(
     },
   },
 
+  // Los módulos acceden a la BD solo con BaseDatos (transacción con tenant, ADR-002)
+  {
+    files: [`${API}/modulos/**/*.ts`],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['**/conexiones/conexiones.module.js'],
+              importNames: ['POOL_BD'],
+              message: 'Usa BaseDatos.conTransaccion (ADR-002).',
+            },
+          ],
+        },
+      ],
+    },
+  },
+
   // La capa de dominio es lógica pura: sin framework ni acceso a datos (ver doc 07 §2)
   {
     files: [`${API}/modulos/*/dominio/**/*.ts`],

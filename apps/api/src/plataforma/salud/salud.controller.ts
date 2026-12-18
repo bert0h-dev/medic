@@ -1,12 +1,14 @@
 import { Controller, Get, HttpStatus, Res } from '@nestjs/common';
 import { type FastifyReply } from 'fastify';
 
+import { Publica } from '../http/publica.js';
 import { type ResultadoListo, SaludService } from './salud.service.js';
 
 /**
  * Endpoints para el orquestador de contenedores y el monitor externo.
  * Quedan fuera del prefijo /api/v1 (ver configurar-app.ts).
  */
+@Publica()
 @Controller('salud')
 export class SaludController {
   constructor(private readonly salud: SaludService) {}
