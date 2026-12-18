@@ -85,6 +85,13 @@
       "when": 1797560122120,
       "tag": "0011_sesion_y_resolucion_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797561241578,
+      "tag": "0012_usuario_totp_ultimo_paso",
+      "breakpoints": true
     }
   ]
 }

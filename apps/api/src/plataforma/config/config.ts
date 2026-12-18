@@ -28,6 +28,11 @@ const esquemaEntorno = z.object({
   S3_ACCESS_KEY: z.string().min(1),
   S3_SECRET_KEY: z.string().min(1),
 
+  // AES-256-GCM del secreto TOTP: 32 bytes en base64 (openssl rand -base64 32)
+  TOTP_CLAVE_CIFRADO: z
+    .base64()
+    .refine((v) => Buffer.from(v, 'base64').length === 32, 'debe decodificar a 32 bytes'),
+
   GOTENBERG_URL: urlCon(/^https?$/),
   SMTP_URL: urlCon(/^smtps?$/),
 });
@@ -45,6 +50,7 @@ export interface Config {
     accessKey: string;
     secretKey: string;
   };
+  totpClaveCifrado: Buffer;
   gotenbergUrl: string;
   smtpUrl: string;
 }
@@ -80,6 +86,7 @@ export function cargarConfig(env: NodeJS.ProcessEnv = process.env): Config {
       accessKey: e.S3_ACCESS_KEY,
       secretKey: e.S3_SECRET_KEY,
     },
+    totpClaveCifrado: Buffer.from(e.TOTP_CLAVE_CIFRADO, 'base64'),
     gotenbergUrl: e.GOTENBERG_URL,
     smtpUrl: e.SMTP_URL,
   };

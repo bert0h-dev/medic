@@ -36,6 +36,9 @@ export const esquemaLogin = z.object({
 });
 export type EntradaLogin = z.infer<typeof esquemaLogin>;
 
+/** Siguiente paso tras la contraseña: activar el TOTP por primera vez o verificarlo. */
+export type SegundoFactor = 'configurar' | 'verificar';
+
 export interface UsuarioPublico {
   id: string;
   nombre: string;
@@ -48,7 +51,13 @@ const LIMITE_LOGIN_POR_IP = 10;
 const LIMITE_LOGIN_POR_CUENTA = 5;
 
 type ResultadoLogin =
-  | { tipo: 'ok'; token: string; usuario: UsuarioPublico; datos: DatosSesion }
+  | {
+      tipo: 'ok';
+      token: string;
+      usuario: UsuarioPublico;
+      datos: DatosSesion;
+      segundoFactor: SegundoFactor;
+    }
   | { tipo: 'credenciales' }
   | { tipo: 'bloqueada'; minutos: number };
 
@@ -64,7 +73,7 @@ export class AuthService {
   async login(
     entrada: EntradaLogin,
     origen: { ip: string; userAgent: string | undefined },
-  ): Promise<{ token: string; usuario: UsuarioPublico }> {
+  ): Promise<{ token: string; usuario: UsuarioPublico; segundoFactor: SegundoFactor }> {
     const p = this.config.redis.prefijo;
     // Antes de tocar la contraseña: así un atacante no obtiene intentos de Argon2 gratis
     await limitarPeticiones(this.redis, `${p}:limite:login-ip:${origen.ip}`, LIMITE_LOGIN_POR_IP);
@@ -82,7 +91,7 @@ export class AuthService {
       throw new ErrorNegocio('CUENTA_BLOQUEADA', 423, { minutos: r.minutos });
 
     await this.sesiones.guardar(hashDeToken(r.token), r.datos);
-    return { token: r.token, usuario: r.usuario };
+    return { token: r.token, usuario: r.usuario, segundoFactor: r.segundoFactor };
   }
 
   private intentar(
@@ -129,10 +138,8 @@ export class AuthService {
         return { tipo: 'credenciales' };
       }
 
-      await tx
-        .update(usuario)
-        .set({ intentosFallidos: 0, bloqueadoHasta: null, ultimoAccesoEn: ahora })
-        .where(eq(usuario.id, u.id));
+      // Los contadores NO se reinician aquí sino al completar el 2FA: si no, quien conoce la contraseña
+      // reiniciaría el bloqueo en cada login y podría adivinar el TOTP sin límite.
 
       // Rotación: cada login crea un token nuevo, nunca se reutiliza uno previo
       const { token, tokenHash } = generarToken();
@@ -148,8 +155,6 @@ export class AuthService {
           ip: origen.ip,
           userAgent: origen.userAgent?.slice(0, 512),
           ultimaActividadEn: ahora,
-          // shortcut: sin TOTP aún, la 2.4 la deja null hasta verificar
-          segundoFactorEn: ahora,
         })
         .returning({ id: sesion.id });
       if (!s) throw new Error('insert de sesión sin fila');
@@ -164,8 +169,10 @@ export class AuthService {
           usuarioId: u.id,
           idioma: u.idioma as Idioma,
           inactividadMin,
+          segundoFactorPendiente: true,
           expiraEn,
         },
+        segundoFactor: u.totpActivo ? 'verificar' : 'configurar',
       };
     });
   }
@@ -183,7 +190,7 @@ export class AuthService {
   }
 }
 
-const aPublico = (u: typeof usuario.$inferSelect): UsuarioPublico => ({
+export const aPublico = (u: typeof usuario.$inferSelect): UsuarioPublico => ({
   id: u.id,
   nombre: u.nombre,
   apellidos: u.apellidos,

@@ -20,6 +20,10 @@ flowchart LR
 |---------|--------|
 | Credenciales | Correo + contraseña. **Argon2id** (memoria 64 MB, t=3). Mínimo 12 caracteres; se rechazan contraseñas filtradas conocidas (lista local de las más comunes) |
 | 2FA | **TOTP obligatorio** para todo el personal (Google Authenticator, Microsoft Authenticator, etc.) + 10 códigos de recuperación de un solo uso (guardados con hash) |
+| Flujo del 2FA | Dos pasos. El login crea una sesión *pendiente* (`segundo_factor_en` null; solo sirve para el 2FA y el logout, el resto da 403 `SEGUNDO_FACTOR_REQUERIDO`) y responde `segundoFactor: 'configurar'` (primer ingreso: `POST /auth/2fa/configurar` devuelve la URI otpauth con emisor `CMP` y el correo como etiqueta; el secreto no se muestra suelto) o `'verificar'`. `POST /auth/2fa/verificar` acepta el TOTP (RFC 6238, SHA1, 6 dígitos, 30 s, ±1 paso) o, con el 2FA ya activo, un código de recuperación. Al cumplirse **se rota el token** de sesión (ADR-007) y, en la activación, se entregan los 10 códigos una sola vez. Los intentos fallidos suman al mismo contador y bloqueo que la contraseña (el login por sí solo no lo reinicia: solo el 2FA completado) y se limitan a 5/min por sesión |
+| Anti-replay | `usuario.totp_ultimo_paso`: se rechaza un código cuyo paso sea ≤ al último aceptado, aun dentro de la ventana de ±1 paso |
+| Códigos de recuperación | 10 códigos de 16 caracteres base32 (80 bits) mostrados como `XXXXXXXX-XXXXXXXX`; se normalizan al verificar (mayúsculas, sin guiones ni espacios). Se guardan como SHA-256 hex y cada uno se elimina al usarse |
+| Cifrado del secreto TOTP | AES-256-GCM en la aplicación; formato del `bytea`: `[versión=1][IV 12 B][tag 16 B][texto]`. Clave en la variable `TOTP_CLAVE_CIFRADO` (32 bytes en base64, `openssl rand -base64 32`; obligatoria). Pendiente: llevarla a un KMS y rotarla (la versión del formato lo permite) |
 | Sesión | Token opaco aleatorio de 256 bits en cookie `HttpOnly; Secure; SameSite=Strict; Path=/api`. En la BD y en Redis solo se guarda su **SHA-256** |
 | Expiración | Por inactividad: 15 min en roles clínicos y de caja, 30 min en administración (configurable por rol). Absoluta: 12 h |
 | Tenant en el login | El cuerpo de `POST /auth/login` lleva `tenant` (slug), `email` y `contrasena` (ADR-011) |
@@ -27,7 +31,7 @@ flowchart LR
 | Errores de login | `CREDENCIALES_INVALIDAS` 401 (tenant o correo inexistentes, contraseña mala, usuario `baja` o `bloqueado` por un administrador: misma respuesta y mismo tiempo), `CUENTA_BLOQUEADA` 423, `DEMASIADAS_PETICIONES` 429 con `Retry-After`, `NO_AUTENTICADO` 401 (cookie ausente, inválida o expirada), `CABECERA_REQUERIDA` 403 (falta `X-Requested-With`) |
 | CSRF | `SameSite=Strict` + encabezado `X-Requested-With` obligatorio en peticiones que modifican |
 | Cambio de usuario | En estaciones compartidas (recepción), "cambiar usuario" cierra la sesión anterior sin recargar la aplicación |
-| Recuperación | Enlace de un solo uso (30 min) al correo; exige 2FA para completarse. Si se perdió el 2FA, lo restablece un administrador con registro en bitácora |
+| Recuperación | Enlace de un solo uso (30 min) al correo; exige 2FA para completarse. Si se perdió el 2FA, lo restablece un administrador con registro en bitácora (**pendiente**: requiere 2.5 y 2.6) |
 | Sede activa | El usuario elige su sede activa al entrar (si tiene varias); queda en la sesión y define qué datos operativos ve |
 
 El **portal del paciente** (fase 2) usará otro esquema de autenticación: OTP por WhatsApp o correo + sesión propia, separada de la del personal.

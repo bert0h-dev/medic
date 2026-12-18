@@ -42,6 +42,7 @@ export class SesionMiddleware implements NestMiddleware {
         this.cls.set('tenantId', datos.tenantId);
         this.cls.set('usuarioId', datos.usuarioId);
         this.cls.set('sesionId', datos.sesionId);
+        this.cls.set('segundoFactorPendiente', datos.segundoFactorPendiente);
         this.cls.set('idioma', datos.idioma);
         await this.sesiones.registrarActividad(token, datos);
       }

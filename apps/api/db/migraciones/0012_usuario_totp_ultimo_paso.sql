@@ -1,0 +1,1 @@
+ALTER TABLE "identidad"."usuario" ADD COLUMN "totp_ultimo_paso" bigint;

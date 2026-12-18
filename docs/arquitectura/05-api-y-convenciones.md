@@ -45,11 +45,13 @@
 }
 ```
 
+**Login en dos pasos.** `POST /auth/login` responde 200 `{ usuario, segundoFactor: 'configurar' | 'verificar' }` y fija una cookie de sesión *pendiente*: solo sirve para `POST /auth/2fa/configurar`, `POST /auth/2fa/verificar` y `POST /auth/logout`; el resto responde 403 `SEGUNDO_FACTOR_REQUERIDO`. `configurar` (200) devuelve `{ uri }` (otpauth, para el QR); `verificar` recibe `{ codigo }` (TOTP o código de recuperación), responde `{ usuario }` y **rota la cookie**. Al activar el 2FA añade `codigosRecuperacion` (10, una sola vez); si se usó uno de recuperación añade `codigosRestantes`. Código incorrecto: 401 `CODIGO_INVALIDO`; cuenta bloqueada: 423; más de 5 intentos por minuto en una sesión: 429.
+
 | HTTP | Uso |
 |------|-----|
 | 400 | Validación (Zod): `errores[]` por campo |
 | 401 | Sin sesión o sesión expirada |
-| 403 | Sin permiso o sin acceso clínico (`ACCESO_CLINICO_DENEGADO` permite ofrecer "acceso de emergencia") |
+| 403 | Sin permiso o sin acceso clínico (`ACCESO_CLINICO_DENEGADO` permite ofrecer "acceso de emergencia"); `SEGUNDO_FACTOR_REQUERIDO` si la sesión aún no completó el 2FA |
 | 404 | No existe **o** no es visible para el usuario (no se revela la existencia) |
 | 409 | Conflictos: empalme, versión obsoleta (`VERSION_OBSOLETA`), estado inválido (`TRANSICION_INVALIDA`), nota firmada |
 | 422 | Regla de negocio: `DESCUENTO_EXCEDE_LIMITE`, `PAGO_INSUFICIENTE`, `PIN_INCORRECTO` |

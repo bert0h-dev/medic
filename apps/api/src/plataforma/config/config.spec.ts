@@ -8,6 +8,7 @@ const minimo = {
   S3_BUCKET: 'medic-dev',
   S3_ACCESS_KEY: 'minio',
   S3_SECRET_KEY: 'minio-secreto',
+  TOTP_CLAVE_CIFRADO: Buffer.alloc(32, 7).toString('base64'),
   GOTENBERG_URL: 'http://localhost:3001',
   SMTP_URL: 'smtp://localhost:1025',
 };
@@ -33,6 +34,14 @@ describe('cargarConfig', () => {
     const { DATABASE_URL: _bd, ...sinBd } = minimo;
     expect(() => cargarConfig(sinBd)).toThrow(ErrorConfiguracion);
     expect(() => cargarConfig(sinBd)).toThrow(/DATABASE_URL/);
+  });
+
+  it('exige una clave TOTP de exactamente 32 bytes', () => {
+    expect(cargarConfig(minimo).totpClaveCifrado).toHaveLength(32);
+    const corta = Buffer.alloc(16).toString('base64');
+    expect(() => cargarConfig({ ...minimo, TOTP_CLAVE_CIFRADO: corta })).toThrow(
+      /TOTP_CLAVE_CIFRADO/,
+    );
   });
 
   it('rechaza protocolos equivocados', () => {
