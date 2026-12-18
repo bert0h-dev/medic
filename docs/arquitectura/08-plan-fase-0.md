@@ -13,7 +13,7 @@
 | 1.5 ✅ | **Contexto de petición + transacción con `app.tenant_id`** (`nestjs-cls`) y helper `conTransaccion()`, compatible con el pooler de Neon (sin estado de sesión) | Prueba de integración: sin tenant → 0 filas; tenant A no ve a B; también contra el endpoint con pooler de Neon |
 | 1.6 ✅ | Prueba de CI que falla si una tabla con `tenant_id` no tiene RLS forzado | Prueba en verde |
 | 1.7 ✅ | Plataforma: UUIDv7, folios, errores problem+json, logger con redacción, i18n del backend | Pruebas unitarias |
-| 1.8 | GitHub Actions: lint → typecheck → unitarias → integración (PostgreSQL 18 como servicio) | PR en verde |
+| 1.8 ✅ | GitHub Actions: lint → typecheck → unitarias → integración (PostgreSQL 18 como servicio) | PR en verde |
 
 ## Semana 2 · Identidad, permisos y auditoría
 
