@@ -21,7 +21,7 @@ Un ambiente de **capacitación** puede levantarse bajo demanda con la misma rece
 | `mailpit` | `axllent/mailpit` (captura de correos) | 1025 (SMTP) / 8025 (UI) |
 | `api` / `worker` / `web` | Se ejecutan con `pnpm dev` (recarga en caliente), no en contenedor | 3000 / — / 5173 |
 
-PostgreSQL y Redis **no** corren en Compose: se usan Neon (rama `dev`) y Upstash con las URLs de `.env` (ADR-010). Las pruebas de integración levantan su propio PostgreSQL con Testcontainers. `pnpm dev:infra` levanta los servicios locales; `pnpm db:migrate && pnpm db:seed` deja la rama de Neon con el tenant de demostración.
+PostgreSQL y Redis **no** corren en Compose: se usan Neon (rama `dev`) y Upstash con las URLs de `.env` (ADR-010). Las pruebas de integración usan Neon en local y un PostgreSQL desechable en CI. `pnpm dev:infra` levanta los servicios locales; `pnpm db:migrate && pnpm db:seed` deja la rama de Neon con el tenant de demostración.
 
 ## 3. Topología de producción
 
@@ -82,7 +82,7 @@ Son cifras de referencia para el presupuesto, no una cotización; validarlas con
 flowchart LR
     PR[Pull request] --> L[lint + typecheck<br/>+ boundaries]
     L --> UT[Pruebas unitarias<br/>Vitest]
-    UT --> IT[Integración<br/>Testcontainers PostgreSQL]
+    UT --> IT[Integración<br/>PostgreSQL 18 en CI]
     IT --> B[Build de imágenes<br/>+ escaneo Trivy]
     B --> OK{¿merge a main?}
     OK -- sí --> PUSH[Push al registro]

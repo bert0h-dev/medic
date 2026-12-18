@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    # PostgreSQL desechable, misma versión mayor que Neon (ADR-010). Solo datos sintéticos.
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      # Como en Neon: el dueño migra y no es superusuario; la app entra como medic_app (sin BYPASSRLS).
+      DATABASE_URL_MIGRACIONES: postgresql://medic_owner:owner_ci@localhost:5432/medic
+      DATABASE_URL: postgresql://medic_app:app_ci@localhost:5432/medic
+
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Formato
+        run: pnpm format:check
+      - name: Lint
+        run: pnpm lint
+      - name: Typecheck
+        run: pnpm typecheck
+      - name: Pruebas unitarias
+        run: pnpm test
+
+      - name: Preparar base de datos
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 \
+            -c "create role medic_owner login createrole password 'owner_ci'" \
+            -c "create database medic owner medic_owner"
+          pnpm db:migrate
+      - name: Pruebas de integración
+        run: pnpm test:integracion
