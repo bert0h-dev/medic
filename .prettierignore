@@ -6,3 +6,5 @@ coverage/
 analisis/
 docs/
 apps/api/db/migraciones/meta/
+test-results/
+playwright-report/

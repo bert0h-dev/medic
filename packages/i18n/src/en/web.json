@@ -1,0 +1,147 @@
+{
+  "comun": {
+    "cargando": "Loading",
+    "copiar": "Copy",
+    "copiado": "Copied",
+    "continuar": "Continue",
+    "salir": "Sign out",
+    "errorGenerico": "Something went wrong. Please try again.",
+    "reintentar": "Retry",
+    "errorRed": "Could not reach the server. Check your connection."
+  },
+  "marca": {
+    "nombre": "Centro Médico del Pacífico",
+    "sedes": ["Rosarito", "Zona Río"]
+  },
+  "titulos": {
+    "entrar": "Sign in",
+    "dosFactor": "Two-step verification",
+    "sede": "Choose location",
+    "inicio": "Home",
+    "noEncontrada": "Page not found"
+  },
+  "entrar": {
+    "titulo": "Sign in",
+    "subtitulo": "Use your medical center account.",
+    "correo": "Email",
+    "contrasena": "Password",
+    "mostrar": "Show password",
+    "ocultar": "Hide password",
+    "boton": "Sign in",
+    "entrando": "Signing in"
+  },
+  "dosFactor": {
+    "configurar": {
+      "titulo": "Turn on two-step verification",
+      "intro": "It is required to protect patient information. You only do this once.",
+      "paso1Titulo": "Install an authenticator app",
+      "paso1Texto": "For example Google Authenticator, Microsoft Authenticator or 1Password.",
+      "paso2Titulo": "Scan the QR code",
+      "qrAlt": "QR code to add the account to your authenticator app",
+      "sinEscanear": "Can't scan? Type the key",
+      "clave": "Setup key",
+      "paso3Titulo": "Enter the 6-digit code",
+      "paso3Texto": "The app changes it every 30 seconds.",
+      "boton": "Turn on",
+      "activando": "Turning on",
+      "errorQr": "The QR code could not be generated."
+    },
+    "verificar": {
+      "titulo": "Two-step verification",
+      "texto": "Enter the 6-digit code from your authenticator app.",
+      "textoRecuperacion": "Enter one of your recovery codes. Each one works only once.",
+      "usarRecuperacion": "Use a recovery code",
+      "usarApp": "Use the app code",
+      "boton": "Verify",
+      "verificando": "Verifying"
+    },
+    "codigo": "Code",
+    "codigoRecuperacion": "Recovery code",
+    "otraCuenta": "Sign in with another account"
+  },
+  "recuperacion": {
+    "titulo": "Save your recovery codes",
+    "texto": "If you lose access to your authenticator app, each code lets you sign in once.",
+    "aviso": "They will not be shown again. Save them now somewhere safe, away from this device.",
+    "avisoTitulo": "This is the only time you will see them",
+    "descargar": "Download .txt",
+    "archivo": "recovery-codes.txt",
+    "encabezadoArchivo": "Recovery codes for {{cuenta}}. Each one works only once.",
+    "yaLosGuarde": "I have saved them"
+  },
+  "sede": {
+    "titulo": "Which location are you working at today?",
+    "texto": "You can change it at any time from the top bar.",
+    "codigo": "Code {{codigo}}"
+  },
+  "barra": {
+    "sede": "Location",
+    "abrirMenu": "Open menu",
+    "cerrarMenu": "Close menu",
+    "colapsar": "Collapse menu",
+    "expandir": "Expand menu",
+    "navegacion": "Main navigation",
+    "usuario": "User menu",
+    "idioma": "Language",
+    "tema": {
+      "etiqueta": "Theme",
+      "claro": "Light",
+      "oscuro": "Dark",
+      "sistema": "System"
+    },
+    "idiomas": { "es": "Español", "en": "English" },
+    "sinSede": "No location",
+    "saltar": "Skip to content"
+  },
+  "portada": {
+    "saludo": {
+      "manana": "Good morning, {{nombre}}",
+      "tarde": "Good afternoon, {{nombre}}",
+      "noche": "Good evening, {{nombre}}"
+    },
+    "sedeActiva": "{{sede}} location",
+    "accesos": "Your shortcuts",
+    "sinAccesos": "Your account has no modules assigned yet. Ask an administrator to review your permissions."
+  },
+  "modulos": {
+    "inicio": "Home",
+    "agenda": {
+      "nombre": "Schedule",
+      "descripcion": "Today's appointments and doctor and room availability."
+    },
+    "pacientes": { "nombre": "Patients", "descripcion": "Search and contact details of patients." },
+    "expediente": {
+      "nombre": "Medical record",
+      "descripcion": "Visits, notes and prescriptions for each patient."
+    },
+    "caja": { "nombre": "Cashier", "descripcion": "Charges, payments and the daily close." },
+    "facturacion": {
+      "nombre": "Invoicing",
+      "descripcion": "Electronic invoices for the services charged."
+    },
+    "reportes": { "nombre": "Reports", "descripcion": "Operations and revenue indicators." },
+    "administracion": {
+      "nombre": "Administration",
+      "descripcion": "Locations, users, roles and the service catalog."
+    },
+    "auditoria": { "nombre": "Audit log", "descripcion": "A record of who did what and when." }
+  },
+  "marcador": {
+    "titulo": "This module is coming soon",
+    "queHara": "What it will do",
+    "volver": "Back to home",
+    "agenda": "It will show appointments by doctor, room and location, and let you book, reschedule and check patients in.",
+    "pacientes": "It will let you search patients, record their details and review their appointment history.",
+    "expediente": "It will bring together each patient's visits, clinical notes and prescriptions, signed by the doctor and never edited once signed.",
+    "caja": "It will record charges per service, payments in pesos or dollars, and the cash close for each shift.",
+    "facturacion": "It will issue and cancel electronic invoices from the recorded charges.",
+    "reportes": "It will offer reports on appointments, revenue and operations by location and period.",
+    "administracion": "It will be used to manage locations, users, roles, permissions and the service catalog.",
+    "auditoria": "It will show the access and change log to review who did what and when."
+  },
+  "noEncontrada": {
+    "titulo": "We could not find this page",
+    "texto": "The address does not exist or is no longer available.",
+    "volver": "Back to home"
+  }
+}

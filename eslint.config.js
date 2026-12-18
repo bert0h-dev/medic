@@ -5,6 +5,7 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 import prettier from 'eslint-config-prettier';
 import boundaries from 'eslint-plugin-boundaries';
 import globals from 'globals';
+import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
 
 const API = 'apps/api/src';
@@ -57,9 +58,18 @@ export default defineConfig(
     rules: { '@typescript-eslint/no-unsafe-class-instance-assignment': 'off' },
   },
 
+  // Frontend: navegador + reglas de hooks
+  {
+    files: ['apps/web/**/*.{ts,tsx}'],
+    extends: [reactHooks.configs.flat.recommended],
+    languageOptions: { globals: globals.browser },
+    // TanStack Router redirige lanzando `redirect(...)`
+    rules: { '@typescript-eslint/only-throw-error': 'off' },
+  },
+
   // Pruebas: se relajan algunas reglas estrictas
   {
-    files: ['**/*.test.ts', '**/*.spec.ts', '**/test/**/*.ts'],
+    files: ['**/*.test.{ts,tsx}', '**/*.spec.ts', '**/test/**/*.ts', 'apps/web/e2e/**/*.ts'],
     rules: {
       '@typescript-eslint/no-non-null-assertion': 'off',
       '@typescript-eslint/no-floating-promises': 'off',

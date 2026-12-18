@@ -1,0 +1,150 @@
+{
+  "comun": {
+    "cargando": "Cargando",
+    "copiar": "Copiar",
+    "copiado": "Copiado",
+    "continuar": "Continuar",
+    "salir": "Salir",
+    "errorGenerico": "Algo salió mal. Intenta de nuevo.",
+    "reintentar": "Reintentar",
+    "errorRed": "No se pudo conectar con el servidor. Revisa tu conexión."
+  },
+  "marca": {
+    "nombre": "Centro Médico del Pacífico",
+    "sedes": ["Rosarito", "Zona Río"]
+  },
+  "titulos": {
+    "entrar": "Entrar",
+    "dosFactor": "Verificación en dos pasos",
+    "sede": "Elegir sede",
+    "inicio": "Inicio",
+    "noEncontrada": "Página no encontrada"
+  },
+  "entrar": {
+    "titulo": "Entrar",
+    "subtitulo": "Usa tu cuenta del centro médico.",
+    "correo": "Correo electrónico",
+    "contrasena": "Contraseña",
+    "mostrar": "Mostrar contraseña",
+    "ocultar": "Ocultar contraseña",
+    "boton": "Entrar",
+    "entrando": "Entrando"
+  },
+  "dosFactor": {
+    "configurar": {
+      "titulo": "Activa la verificación en dos pasos",
+      "intro": "Es obligatoria para proteger la información de los pacientes. Solo lo haces una vez.",
+      "paso1Titulo": "Instala una app autenticadora",
+      "paso1Texto": "Por ejemplo Google Authenticator, Microsoft Authenticator o 1Password.",
+      "paso2Titulo": "Escanea el código QR",
+      "qrAlt": "Código QR para registrar la cuenta en la app autenticadora",
+      "sinEscanear": "¿No puedes escanear? Escribe la clave",
+      "clave": "Clave de configuración",
+      "paso3Titulo": "Escribe el código de 6 dígitos",
+      "paso3Texto": "La app lo cambia cada 30 segundos.",
+      "boton": "Activar",
+      "activando": "Activando",
+      "errorQr": "No se pudo generar el código QR."
+    },
+    "verificar": {
+      "titulo": "Verificación en dos pasos",
+      "texto": "Escribe el código de 6 dígitos de tu app autenticadora.",
+      "textoRecuperacion": "Escribe uno de tus códigos de recuperación. Cada uno sirve una sola vez.",
+      "usarRecuperacion": "Usar un código de recuperación",
+      "usarApp": "Usar el código de la app",
+      "boton": "Verificar",
+      "verificando": "Verificando"
+    },
+    "codigo": "Código",
+    "codigoRecuperacion": "Código de recuperación",
+    "otraCuenta": "Entrar con otra cuenta"
+  },
+  "recuperacion": {
+    "titulo": "Guarda tus códigos de recuperación",
+    "texto": "Si pierdes acceso a tu app autenticadora, cada código te permite entrar una sola vez.",
+    "aviso": "No se volverán a mostrar. Guárdalos ahora en un lugar seguro, fuera de este equipo.",
+    "avisoTitulo": "Esta es la única vez que los verás",
+    "descargar": "Descargar .txt",
+    "archivo": "codigos-recuperacion.txt",
+    "encabezadoArchivo": "Códigos de recuperación de {{cuenta}}. Cada uno sirve una sola vez.",
+    "yaLosGuarde": "Ya los guardé"
+  },
+  "sede": {
+    "titulo": "¿En qué sede trabajas hoy?",
+    "texto": "Puedes cambiarla en cualquier momento desde la barra superior.",
+    "codigo": "Código {{codigo}}"
+  },
+  "barra": {
+    "sede": "Sede",
+    "abrirMenu": "Abrir menú",
+    "cerrarMenu": "Cerrar menú",
+    "colapsar": "Contraer menú",
+    "expandir": "Expandir menú",
+    "navegacion": "Navegación principal",
+    "usuario": "Menú de usuario",
+    "idioma": "Idioma",
+    "tema": {
+      "etiqueta": "Tema",
+      "claro": "Claro",
+      "oscuro": "Oscuro",
+      "sistema": "Sistema"
+    },
+    "idiomas": { "es": "Español", "en": "English" },
+    "sinSede": "Sin sede",
+    "saltar": "Saltar al contenido"
+  },
+  "portada": {
+    "saludo": {
+      "manana": "Buenos días, {{nombre}}",
+      "tarde": "Buenas tardes, {{nombre}}",
+      "noche": "Buenas noches, {{nombre}}"
+    },
+    "sedeActiva": "Sede {{sede}}",
+    "accesos": "Tus accesos",
+    "sinAccesos": "Tu cuenta todavía no tiene módulos asignados. Pide a un administrador que revise tus permisos."
+  },
+  "modulos": {
+    "inicio": "Inicio",
+    "agenda": {
+      "nombre": "Agenda",
+      "descripcion": "Citas del día y disponibilidad de médicos y salas."
+    },
+    "pacientes": {
+      "nombre": "Pacientes",
+      "descripcion": "Búsqueda y datos de contacto de los pacientes."
+    },
+    "expediente": {
+      "nombre": "Expediente",
+      "descripcion": "Consultas, notas y recetas de cada paciente."
+    },
+    "caja": { "nombre": "Caja", "descripcion": "Cobros, pagos y corte del día." },
+    "facturacion": {
+      "nombre": "Facturación",
+      "descripcion": "Facturas electrónicas de los servicios cobrados."
+    },
+    "reportes": { "nombre": "Reportes", "descripcion": "Indicadores de operación y de ingresos." },
+    "administracion": {
+      "nombre": "Administración",
+      "descripcion": "Sedes, usuarios, roles y catálogo de servicios."
+    },
+    "auditoria": { "nombre": "Auditoría", "descripcion": "Registro de quién hizo qué y cuándo." }
+  },
+  "marcador": {
+    "titulo": "Este módulo llega pronto",
+    "queHara": "Qué hará",
+    "volver": "Volver al inicio",
+    "agenda": "Mostrará las citas por médico, sala y sede, y permitirá agendar, reprogramar y registrar la llegada del paciente.",
+    "pacientes": "Permitirá buscar pacientes, registrar sus datos y consultar su historial de citas.",
+    "expediente": "Reunirá las consultas, notas clínicas y recetas de cada paciente, con firma del médico y sin modificar lo ya firmado.",
+    "caja": "Registrará los cobros por servicio, los pagos en pesos o dólares y el corte de caja de cada turno.",
+    "facturacion": "Emitirá y cancelará facturas electrónicas a partir de los cobros registrados.",
+    "reportes": "Ofrecerá reportes de citas, ingresos y operación por sede y por periodo.",
+    "administracion": "Servirá para administrar sedes, usuarios, roles, permisos y el catálogo de servicios.",
+    "auditoria": "Mostrará el registro de accesos y cambios para revisar quién hizo qué y cuándo."
+  },
+  "noEncontrada": {
+    "titulo": "No encontramos esta página",
+    "texto": "La dirección no existe o ya no está disponible.",
+    "volver": "Volver al inicio"
+  }
+}

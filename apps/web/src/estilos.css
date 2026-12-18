@@ -1,0 +1,177 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import '@fontsource-variable/instrument-sans';
+
+@custom-variant dark (&:is(.dark *));
+
+/* Tokens del sistema visual (docs/arquitectura/09-sistema-visual.md). Los componentes usan
+   solo estas variables, nunca colores sueltos. */
+:root {
+  --fondo: #faf9fc;
+  --superficie: #ffffff;
+  --superficie-elevada: #ffffff;
+  --texto: #1c1a24;
+  --texto-secundario: #6b6680;
+  --borde: #e7e4ee;
+  --acento: #7c3aed;
+  --acento-suave: #efe9fd;
+  --acento-texto: #6d28d9;
+  --sobre-acento: #ffffff;
+
+  /* Semánticos: relleno y borde canónicos, iguales en ambos temas */
+  --exito: #16a34a;
+  --exito-suave: #eaf7ef;
+  --exito-texto: #166534;
+  --advertencia: #d97706;
+  --advertencia-suave: #fdf5e6;
+  --advertencia-texto: #92400e;
+  --peligro: #dc2626;
+  --peligro-suave: #fdecec;
+  --peligro-texto: #b91c1c;
+  --info: #1e40af;
+  --info-suave: #e8edfb;
+  --info-texto: #1e40af;
+
+  --sombra-flotante: 0 8px 24px -6px rgb(28 26 36 / 0.16), 0 2px 6px rgb(28 26 36 / 0.06);
+  color-scheme: light;
+}
+
+.dark {
+  --fondo: #15131b;
+  --superficie: #1d1a25;
+  --superficie-elevada: #25212f;
+  --texto: #eceaf2;
+  --texto-secundario: #a19cb3;
+  --borde: #2e2a39;
+  --acento: #7c3aed;
+  --acento-suave: #2a2140;
+  --acento-texto: #b79cfa;
+  --sobre-acento: #ffffff;
+
+  --exito-suave: #12301d;
+  --exito-texto: #4ade80;
+  --advertencia-suave: #3a2a0e;
+  --advertencia-texto: #fbbf24;
+  --peligro-suave: #3f1618;
+  --peligro-texto: #f87171;
+  --info-suave: #16224a;
+  --info-texto: #93b4f5;
+
+  --sombra-flotante: 0 8px 24px -6px rgb(0 0 0 / 0.6), 0 2px 6px rgb(0 0 0 / 0.4);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
+
+  /* Escala tipográfica: 13 / 14 / 16 / 20 / 28 / 40 */
+  --text-xs: 13px;
+  --text-xs--line-height: 18px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-3xl: 28px;
+  --text-3xl--line-height: 34px;
+  --text-5xl: 40px;
+  --text-5xl--line-height: 44px;
+
+  /* Radios: controles, paneles; "full" solo para avatar e insignias */
+  --radius-control: 6px;
+  --radius-panel: 10px;
+
+  --shadow-flotante: var(--sombra-flotante);
+
+  --color-fondo: var(--fondo);
+  --color-superficie: var(--superficie);
+  --color-elevada: var(--superficie-elevada);
+  --color-texto: var(--texto);
+  --color-secundario: var(--texto-secundario);
+  --color-borde: var(--borde);
+  --color-acento: var(--acento);
+  --color-acento-suave: var(--acento-suave);
+  --color-acento-texto: var(--acento-texto);
+  --color-sobre-acento: var(--sobre-acento);
+  --color-exito: var(--exito);
+  --color-exito-suave: var(--exito-suave);
+  --color-exito-texto: var(--exito-texto);
+  --color-advertencia: var(--advertencia);
+  --color-advertencia-suave: var(--advertencia-suave);
+  --color-advertencia-texto: var(--advertencia-texto);
+  --color-peligro: var(--peligro);
+  --color-peligro-suave: var(--peligro-suave);
+  --color-peligro-texto: var(--peligro-texto);
+  --color-info: var(--info);
+  --color-info-suave: var(--info-suave);
+  --color-info-texto: var(--info-texto);
+}
+
+@layer base {
+  * {
+    border-color: var(--borde);
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--fondo);
+    color: var(--texto);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 20px;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 2px solid var(--acento);
+    outline-offset: 2px;
+    border-radius: var(--radius-control);
+  }
+  .dark :focus-visible {
+    outline-color: var(--acento-texto);
+  }
+  ::selection {
+    background: var(--acento-suave);
+  }
+}
+
+/* Horas, números y códigos */
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Única animación de entrada del sistema: el trazo de las olas del login */
+@keyframes trazar {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.ola {
+  stroke-dasharray: 1;
+  animation: trazar 2.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .ola {
+    animation: none;
+    stroke-dasharray: none;
+  }
+}

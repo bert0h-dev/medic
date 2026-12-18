@@ -35,16 +35,16 @@ medic/
 │   │   └── test/                     # integración y utilidades
 │   ├── web/                          # React SPA del personal
 │   │   └── src/
-│   │       ├── rutas/                # TanStack Router (archivos por ruta)
+│   │       ├── router.tsx            # TanStack Router (rutas por código, guards con GET /auth/yo)
 │   │       ├── funcionalidades/      # agenda/, expediente/, caja/, … (componentes + hooks + consultas)
 │   │       ├── componentes/          # compartidos de la app
 │   │       ├── formularios-clinicos/ # renderizador de plantillas JSON Schema
-│   │       └── lib/                  # cliente API, sesión, i18n, formato de dinero y fechas
+│   │       └── lib/                  # cliente API, sesión, tabla módulo→permiso, tema, i18n, fechas
 │   └── portal/                       # (fase 2) PWA del paciente
 ├── packages/
 │   ├── shared/                       # Zod: DTOs, enums, códigos de error, permisos, dinero, fechas
 │   ├── ui/                           # componentes shadcn/ui + Tailwind preset
-│   └── i18n/                         # traducciones es / en (JSON)
+│   └── i18n/                         # traducciones es / en (JSON, namespace `web`; recursos para i18next)
 ├── infra/
 │   ├── docker/                       # Dockerfile (multi-stage), compose.yml
 │   └── terraform/                    # modulos/{aws,azure,gcp} + ambientes/{pruebas,produccion}
