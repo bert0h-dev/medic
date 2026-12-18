@@ -10,12 +10,14 @@ export function Campo({
   etiqueta,
   ayuda,
   derecha,
+  error,
   className,
   ...props
 }: Omit<ComponentProps<'input'>, 'id'> & {
   etiqueta: string;
   ayuda?: string;
   derecha?: ReactNode;
+  error?: string | undefined;
 }) {
   const id = useId();
   return (
@@ -26,13 +28,24 @@ export function Campo({
       <div className="relative">
         <input
           id={id}
-          aria-describedby={ayuda ? `${id}-ayuda` : undefined}
-          className={cn(claseInput, derecha && 'pr-11', className)}
+          aria-describedby={error ? `${id}-error` : ayuda ? `${id}-ayuda` : undefined}
+          aria-invalid={error ? true : undefined}
+          className={cn(
+            claseInput,
+            derecha && 'pr-11',
+            error && 'border-peligro hover:border-peligro',
+            className,
+          )}
           {...props}
         />
         {derecha && <div className="absolute inset-y-0 right-1 flex items-center">{derecha}</div>}
       </div>
-      {ayuda && (
+      {error && (
+        <p id={`${id}-error`} className="text-xs text-peligro-texto">
+          {error}
+        </p>
+      )}
+      {ayuda && !error && (
         <p id={`${id}-ayuda`} className="text-xs text-secundario">
           {ayuda}
         </p>

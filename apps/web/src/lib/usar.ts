@@ -36,3 +36,17 @@ export function useCopiar() {
   };
   return { copiado, copiar };
 }
+
+/** Valor que se actualiza `ms` después del último cambio (búsquedas). */
+export function useDebounce<T>(valor: T, ms = 300): T {
+  const [v, setV] = useState(valor);
+  useEffect(() => {
+    const id = setTimeout(() => {
+      setV(valor);
+    }, ms);
+    return () => {
+      clearTimeout(id);
+    };
+  }, [valor, ms]);
+  return v;
+}

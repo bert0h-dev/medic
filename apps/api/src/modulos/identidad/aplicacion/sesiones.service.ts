@@ -2,7 +2,7 @@ import { createHash, randomBytes } from 'node:crypto';
 
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { type Idioma } from '@medic/shared';
-import { eq, min, sql } from 'drizzle-orm';
+import { and, eq, isNull, min, ne, sql } from 'drizzle-orm';
 import { type Redis } from 'ioredis';
 
 import { BaseDatos } from '../../../plataforma/bd/bd.module.js';
@@ -198,5 +198,32 @@ export class SesionesService {
       });
     });
     await this.redis.del(this.clave(hashDeToken(token)), this.claveActividad(sesionId));
+  }
+
+  /** Revoca en la BD (misma tx que el cambio que la motiva) todas las sesiones vivas del usuario; luego, `purgarRedis`. */
+  async revocarDeUsuario(
+    tx: Tx,
+    usuarioId: string,
+    excepto?: string,
+  ): Promise<{ id: string; tokenHash: string }[]> {
+    return tx
+      .update(sesion)
+      .set({ revocadaEn: sql`now()` })
+      .where(
+        and(
+          eq(sesion.usuarioId, usuarioId),
+          isNull(sesion.revocadaEn),
+          excepto ? ne(sesion.id, excepto) : undefined,
+        ),
+      )
+      .returning({ id: sesion.id, tokenHash: sesion.tokenHash });
+  }
+
+  /** Tras confirmar la transacción: la revocación surte efecto ya aunque Redis tuviera la sesión en caché. */
+  async purgarRedis(sesiones: { id: string; tokenHash: string }[]): Promise<void> {
+    if (!sesiones.length) return;
+    await this.redis.del(
+      ...sesiones.flatMap((s) => [this.clave(s.tokenHash), this.claveActividad(s.id)]),
+    );
   }
 }

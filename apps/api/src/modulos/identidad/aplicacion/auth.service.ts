@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { type Idioma } from '@medic/shared';
+import { type Idioma, type PasoPendiente } from '@medic/shared';
 import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { type Redis } from 'ioredis';
 import { z } from 'zod';
@@ -13,7 +13,8 @@ import { limitarPeticiones } from '../../../plataforma/http/limite-peticiones.js
 import { AuditoriaService } from '../../auditoria/index.js';
 import { sede, tenant } from '../../organizacion/index.js';
 import { minutosDeBloqueo, registrarFallo } from '../dominio/bloqueo.js';
-import { verificarContrasena } from '../infra/contrasenas.js';
+import { motivoDeContrasenaDebil } from '../dominio/politica-contrasena.js';
+import { hashearContrasena, verificarContrasena } from '../infra/contrasenas.js';
 import { sesion, usuario } from '../infra/tablas.js';
 import { type AccesoEfectivo } from './permisos.service.js';
 import {
@@ -41,6 +42,14 @@ export type EntradaLogin = z.infer<typeof esquemaLogin>;
 /** Siguiente paso tras la contraseña: activar el TOTP por primera vez o verificarlo. */
 export type SegundoFactor = 'configurar' | 'verificar';
 
+/** Paso previo a la sesión completa; `cambiar_contrasena` va antes que el 2FA. */
+const pasoDe = (u: { debeCambiarContrasena: boolean }, sf: SegundoFactor): PasoPendiente =>
+  u.debeCambiarContrasena
+    ? 'cambiar_contrasena'
+    : sf === 'configurar'
+      ? 'configurar_2fa'
+      : 'verificar_2fa';
+
 export interface UsuarioPublico {
   id: string;
   nombre: string;
@@ -66,6 +75,7 @@ export interface CuerpoYo {
 
 const LIMITE_LOGIN_POR_IP = 10;
 const LIMITE_LOGIN_POR_CUENTA = 5;
+const LIMITE_CAMBIO_CONTRASENA_POR_SESION = 5;
 
 type ResultadoLogin =
   | {
@@ -74,6 +84,7 @@ type ResultadoLogin =
       usuario: UsuarioPublico;
       datos: DatosSesion;
       segundoFactor: SegundoFactor;
+      pasoPendiente: PasoPendiente;
     }
   | { tipo: 'credenciales' }
   | { tipo: 'bloqueada'; minutos: number };
@@ -91,7 +102,12 @@ export class AuthService {
   async login(
     entrada: EntradaLogin,
     origen: { ip: string; userAgent: string | undefined },
-  ): Promise<{ token: string; usuario: UsuarioPublico; segundoFactor: SegundoFactor }> {
+  ): Promise<{
+    token: string;
+    usuario: UsuarioPublico;
+    segundoFactor: SegundoFactor;
+    pasoPendiente: PasoPendiente;
+  }> {
     const p = this.config.redis.prefijo;
     // Antes de tocar la contraseña: así un atacante no obtiene intentos de Argon2 gratis
     await limitarPeticiones(this.redis, `${p}:limite:login-ip:${origen.ip}`, LIMITE_LOGIN_POR_IP);
@@ -109,7 +125,12 @@ export class AuthService {
       throw new ErrorNegocio('CUENTA_BLOQUEADA', 423, { minutos: r.minutos });
 
     await this.sesiones.guardar(hashDeToken(r.token), r.datos);
-    return { token: r.token, usuario: r.usuario, segundoFactor: r.segundoFactor };
+    return {
+      token: r.token,
+      usuario: r.usuario,
+      segundoFactor: r.segundoFactor,
+      pasoPendiente: r.pasoPendiente,
+    };
   }
 
   private intentar(
@@ -212,7 +233,10 @@ export class AuthService {
         sesionId: s.id,
         entidad: 'sesion',
         entidadId: s.id,
-        despues: { segundoFactor },
+        despues: {
+          segundoFactor,
+          ...(u.debeCambiarContrasena && { cambioContrasenaPendiente: true }),
+        },
       });
 
       return {
@@ -230,8 +254,57 @@ export class AuthService {
           expiraEn,
         },
         segundoFactor,
+        pasoPendiente: pasoDe(u, segundoFactor),
       };
     });
+  }
+
+  /**
+   * POST /auth/contrasena (sesión pendiente o completa). Quita la marca de contraseña temporal y cierra
+   * las demás sesiones del usuario. Devuelve el paso que sigue (null si la sesión ya estaba completa).
+   */
+  async cambiarContrasena(
+    ctx: { usuarioId: string; sesionId: string; pendiente: boolean },
+    entrada: { actual: string; nueva: string },
+  ): Promise<{ pasoPendiente: PasoPendiente | null }> {
+    await limitarPeticiones(
+      this.redis,
+      `${this.config.redis.prefijo}:limite:contrasena:${ctx.sesionId}`,
+      LIMITE_CAMBIO_CONTRASENA_POR_SESION,
+    );
+    const r = await this.bd.conTransaccion(async (tx) => {
+      const [u] = await tx
+        .select()
+        .from(usuario)
+        .where(eq(usuario.id, ctx.usuarioId))
+        .for('update');
+      if (u?.estado !== 'activo') throw new ErrorNegocio('NO_AUTENTICADO', 401);
+      if (!(await verificarContrasena(u.passwordHash, entrada.actual)))
+        return { error: 'CONTRASENA_INCORRECTA' as const };
+      if (motivoDeContrasenaDebil(entrada.nueva, entrada.actual, u) !== null)
+        return { error: 'CONTRASENA_DEBIL' as const };
+      await tx
+        .update(usuario)
+        .set({
+          passwordHash: await hashearContrasena(entrada.nueva),
+          debeCambiarContrasena: false,
+          actualizadoEn: new Date(),
+          actualizadoPor: u.id,
+        })
+        .where(eq(usuario.id, u.id));
+      const otras = await this.sesiones.revocarDeUsuario(tx, u.id, ctx.sesionId);
+      await this.auditoria.registrar(tx, {
+        accion: 'contrasena_cambiada',
+        entidad: 'usuario',
+        entidadId: u.id,
+        despues: { sesionesCerradas: otras.length },
+      });
+      return { ok: true as const, otras, totpActivo: u.totpActivo };
+    });
+    if ('error' in r) throw new ErrorNegocio(r.error, 422);
+    await this.sesiones.purgarRedis(r.otras);
+    if (!ctx.pendiente) return { pasoPendiente: null };
+    return { pasoPendiente: r.totpActivo ? 'verificar_2fa' : 'configurar_2fa' };
   }
 
   async logout(token: string, sesionId: string): Promise<void> {

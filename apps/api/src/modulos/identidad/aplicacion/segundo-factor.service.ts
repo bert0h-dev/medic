@@ -52,6 +52,7 @@ export class SegundoFactorService {
     return this.bd.conTransaccion(async (tx) => {
       const [u] = await tx.select().from(usuario).where(eq(usuario.id, usuarioId)).for('update');
       if (u?.estado !== 'activo') throw new ErrorNegocio('NO_AUTENTICADO', 401);
+      if (u.debeCambiarContrasena) throw new ErrorNegocio('CAMBIO_CONTRASENA_REQUERIDO', 403);
       if (u.totpActivo) throw new ErrorNegocio('CONFLICTO', 409);
       const secreto = nuevoSecreto();
       await tx
@@ -97,6 +98,7 @@ export class SegundoFactorService {
         .where(eq(usuario.id, ctx.usuarioId))
         .for('update');
       if (u?.estado !== 'activo') throw new ErrorNegocio('NO_AUTENTICADO', 401);
+      if (u.debeCambiarContrasena) throw new ErrorNegocio('CAMBIO_CONTRASENA_REQUERIDO', 403);
 
       const ahora = new Date();
       const minutos = minutosDeBloqueo(u.bloqueadoHasta, ahora);

@@ -37,6 +37,15 @@ export class PermisosService {
     return `${this.config.redis.prefijo}:permisos-version:${usuarioId}`;
   }
 
+  private claveVersionTenant(tenantId: string): string {
+    return `${this.config.redis.prefijo}:permisos-version-tenant:${tenantId}`;
+  }
+
+  /** Tras cambiar algo que afecta a todos los usuarios del tenant (p. ej. activar/desactivar una sede). */
+  async invalidarPermisosTenant(tenantId: string): Promise<void> {
+    await this.redis.incr(this.claveVersionTenant(tenantId));
+  }
+
   /** Tras cambiar roles o permisos de un usuario: sus cachés (por sesión) dejan de valer en todas sus sesiones. */
   async invalidarPermisos(usuarioId: string): Promise<void> {
     await this.redis.incr(this.claveVersion(usuarioId));
@@ -57,8 +66,11 @@ export class PermisosService {
   }
 
   private async deCache(datos: DatosSesion): Promise<AccesoEfectivo> {
-    const version = (await this.redis.get(this.claveVersion(datos.usuarioId))) ?? '0';
-    const clave = `${this.config.redis.prefijo}:permisos:${datos.sesionId}:${version}`;
+    const [vUsuario, vTenant] = await this.redis.mget(
+      this.claveVersion(datos.usuarioId),
+      this.claveVersionTenant(datos.tenantId),
+    );
+    const clave = `${this.config.redis.prefijo}:permisos:${datos.sesionId}:${vUsuario ?? '0'}:${vTenant ?? '0'}`;
     const crudo = await this.redis.get(clave);
     if (crudo) {
       const acceso = JSON.parse(crudo) as AccesoEfectivo;

@@ -48,3 +48,15 @@ Una sola familia: **Instrument Sans** variable, auto-hospedada con `@fontsource-
 ## 5. Tema
 
 Claro, oscuro o sistema, con selector en la barra superior. Se guarda en `localStorage` (`medic.tema`) y un script en `index.html` aplica la clase `dark` antes de pintar para evitar el parpadeo.
+
+## 6. Patrones de administración (3.5)
+
+Componentes en `componentes/ui/` (shadcn sobre radix-ui, solo tokens): `Dialogo`, `Tabla`, `Insignia`, `Casilla`, `CampoSelect` (select nativo con el estilo de `Campo`).
+
+- **Navegación secundaria**: pestañas subrayadas bajo el título de la página (`Link` por ruta, la activa con borde y texto `acento`); solo aparecen las secciones que los permisos del usuario abren. Cada sección repite su guard en el router.
+- **Tabla**: un panel (`rounded-panel`, borde, `superficie`) con encabezado en `secundario` sin mayúsculas y filas separadas por `borde`; el nombre de la fila es el enlace a su detalle (`acento-texto`) y las acciones de fila son enlaces de texto a la derecha. En móvil se ocultan las columnas secundarias o la tabla se desplaza en horizontal; nunca se parte el contenido. Estados de la consulta: cargando (`role="status"`), error con `Aviso` y "Reintentar", y vacío con dirección ("Aún no hay servicios. Agrega el primero.") en un panel punteado.
+- **Insignias** (únicas con radio completo): estado `exito` (activo, vigente), `advertencia` (bloqueado), `neutra` (inactivo, sistema) y `acento` para roles. Rol y sede van en una sola insignia con divisor ("Recepción | Rosarito"), sin punto medio.
+- **Formularios**: en diálogo (`Dialogo`) con título, campos en rejilla de dos columnas, errores de validación bajo cada campo (`aria-invalid`, borde `peligro`) y el error de la API en un `Aviso` arriba. La validación usa los mismos esquemas Zod de `@medic/shared` que la API.
+- **Diálogo de confirmación**: título con el verbo ("Bloquear usuario"), un párrafo que explica el efecto concreto (p. ej. "se cerrarán todas sus sesiones"), botón secundario "Cancelar" y el botón de la acción (`peligro` si es destructiva o corta el acceso). Si la API rechaza, el error aparece dentro del diálogo y este no se cierra. Las acciones sobre la propia cuenta se deshabilitan con una nota.
+- **Valor de una sola vez** (contraseña temporal): diálogo bloqueado (sin cierre por fuera ni con Escape, sin "x") con `Aviso` de advertencia "Esta es la única vez que la verás", el valor en monoespaciado con botón "Copiar" y un único botón de salida ("Ya la entregué"). El valor vive solo en el estado del componente: no se guarda en la caché de consultas ni se registra.
+- **Montos y tasas**: texto decimal validado con el esquema compartido (nunca `number`), mostrado con `formatearDinero`; las tasas se guardan como fracción y se muestran como porcentaje convirtiendo cadenas (`lib/porcentaje.ts`).

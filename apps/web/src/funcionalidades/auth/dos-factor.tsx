@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useNavigate } from '@tanstack/react-router';
+import { Navigate, useNavigate } from '@tanstack/react-router';
 import { Check, Copy, Download } from 'lucide-react';
 import QRCode from 'qrcode';
 import { useEffect, useState, type SubmitEvent, type ReactNode } from 'react';
@@ -36,6 +36,9 @@ export function PaginaDosFactor({ paso }: { paso: 'configurar' | 'verificar' | u
   const [codigos, setCodigos] = useState<string[] | null>(null);
 
   if (codigos) return <Recuperacion codigos={codigos} />;
+  // contraseña temporal sin cambiar: el 2FA aún no se puede tocar
+  if (config.error instanceof ErrorApi && config.error.codigo === 'CAMBIO_CONTRASENA_REQUERIDO')
+    return <Navigate to="/entrar/contrasena" />;
   if (
     paso === 'verificar' ||
     (config.isError && config.error instanceof ErrorApi && config.error.status === 409)
@@ -255,6 +258,10 @@ function Verificar() {
   const verificar = useMutation({
     mutationFn: () => verificar2fa(codigo.trim()),
     onSuccess: listo,
+    onError: async (e) => {
+      if (e instanceof ErrorApi && e.codigo === 'CAMBIO_CONTRASENA_REQUERIDO')
+        await navigate({ to: '/entrar/contrasena' });
+    },
   });
   const otraCuenta = useMutation({
     mutationFn: salir,

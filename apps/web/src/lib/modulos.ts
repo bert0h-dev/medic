@@ -11,6 +11,8 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 
+import { SECCIONES } from './admin-secciones';
+
 /** Única tabla módulo -> permiso. El menú y la portada se derivan de aquí. */
 export interface Modulo {
   id:
@@ -39,11 +41,7 @@ export const MODULOS: Modulo[] = [
     id: 'administracion',
     ruta: '/administracion',
     icono: Settings,
-    permisos: [
-      'organizacion.sede.administrar',
-      'identidad.usuario.leer',
-      'catalogos.servicio.administrar',
-    ],
+    permisos: SECCIONES.flatMap((s) => s.permisos),
   },
   { id: 'auditoria', ruta: '/auditoria', icono: ScrollText, permisos: ['auditoria.evento.leer'] },
 ];

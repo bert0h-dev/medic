@@ -54,5 +54,57 @@
   "ERROR_INTERNO": {
     "title": "Error interno",
     "detail": "Ocurrió un error inesperado. Si persiste, indica el traceId."
+  },
+  "USUARIO_EMAIL_DUPLICADO": {
+    "title": "Correo ya registrado",
+    "detail": "Ya existe un usuario con ese correo."
+  },
+  "CAMBIO_CONTRASENA_REQUERIDO": {
+    "title": "Cambio de contraseña requerido",
+    "detail": "Debes cambiar tu contraseña temporal antes de continuar."
+  },
+  "CONTRASENA_DEBIL": {
+    "title": "Contraseña no válida",
+    "detail": "La contraseña debe tener al menos 12 caracteres, ser distinta de la actual, no contener tu nombre ni tu correo y no ser una contraseña común."
+  },
+  "CONTRASENA_INCORRECTA": {
+    "title": "Contraseña actual incorrecta",
+    "detail": "La contraseña actual no es correcta."
+  },
+  "ESCALADA_DE_PRIVILEGIOS": {
+    "title": "Permisos insuficientes para conceder",
+    "detail": "No puedes conceder permisos que tú no tienes."
+  },
+  "ROL_DE_SISTEMA": {
+    "title": "Rol de sistema",
+    "detail": "Los roles de sistema no se pueden modificar."
+  },
+  "ROL_CODIGO_DUPLICADO": {
+    "title": "Código de rol repetido",
+    "detail": "Ya existe un rol con ese código."
+  },
+  "AUTOGESTION_NO_PERMITIDA": {
+    "title": "Operación sobre ti mismo no permitida",
+    "detail": "No puedes hacerlo sobre tu propia cuenta: te quedarías sin acceso de administración."
+  },
+  "SEDE_UNICA_ACTIVA": {
+    "title": "Última sede activa",
+    "detail": "No se puede desactivar la única sede activa."
+  },
+  "VIGENCIA_TRASLAPADA": {
+    "title": "Vigencia traslapada",
+    "detail": "La vigencia se traslapa con otra ya existente."
+  },
+  "MONEDA_CON_PRECIOS": {
+    "title": "Moneda con precios",
+    "detail": "La lista ya tiene precios: no se puede cambiar su moneda."
+  },
+  "VIGENCIA_YA_CERRADA": {
+    "title": "Vigencia ya cerrada",
+    "detail": "La vigencia ya está cerrada."
+  },
+  "LISTA_DEFAULT_INACTIVA": {
+    "title": "Lista predeterminada inactiva",
+    "detail": "Una lista inactiva no puede ser la predeterminada, ni la predeterminada puede desactivarse."
   }
 }

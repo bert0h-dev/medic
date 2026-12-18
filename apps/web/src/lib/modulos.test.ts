@@ -15,11 +15,14 @@ describe('modulosPermitidos', () => {
     expect(ids(['reportes.ingresos.leer'])).toEqual(['reportes']);
     expect(ids(['reportes.ingresos.exportar'])).toEqual([]);
   });
-  it('Administración aparece con cualquiera de sus tres permisos', () => {
+  it('Administración aparece con el permiso de cualquiera de sus secciones', () => {
     for (const p of [
       'organizacion.sede.administrar',
       'identidad.usuario.leer',
+      'identidad.rol.leer',
       'catalogos.servicio.administrar',
+      'catalogos.precio.leer',
+      'catalogos.impuesto.administrar',
     ])
       expect(ids([p])).toEqual(['administracion']);
   });

@@ -237,6 +237,7 @@ describe.skipIf(!hay)('auth (E2E)', () => {
     expect(r.statusCode).toBe(200);
     expect(r.json()).toEqual({
       segundoFactor: 'verificar',
+      pasoPendiente: 'verificar_2fa',
       usuario: {
         id: cuentas.principal.id,
         nombre: 'Prueba',

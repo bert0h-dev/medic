@@ -54,5 +54,57 @@
   "ERROR_INTERNO": {
     "title": "Internal error",
     "detail": "An unexpected error occurred. If it persists, quote the traceId."
+  },
+  "USUARIO_EMAIL_DUPLICADO": {
+    "title": "Email already registered",
+    "detail": "A user with that email already exists."
+  },
+  "CAMBIO_CONTRASENA_REQUERIDO": {
+    "title": "Password change required",
+    "detail": "You must change your temporary password before continuing."
+  },
+  "CONTRASENA_DEBIL": {
+    "title": "Invalid password",
+    "detail": "The password must have at least 12 characters, differ from the current one, not contain your name or email and not be a common password."
+  },
+  "CONTRASENA_INCORRECTA": {
+    "title": "Wrong current password",
+    "detail": "The current password is not correct."
+  },
+  "ESCALADA_DE_PRIVILEGIOS": {
+    "title": "Insufficient permissions to grant",
+    "detail": "You cannot grant permissions that you do not have."
+  },
+  "ROL_DE_SISTEMA": {
+    "title": "System role",
+    "detail": "System roles cannot be modified."
+  },
+  "ROL_CODIGO_DUPLICADO": {
+    "title": "Duplicate role code",
+    "detail": "A role with that code already exists."
+  },
+  "AUTOGESTION_NO_PERMITIDA": {
+    "title": "Not allowed on yourself",
+    "detail": "You cannot do this to your own account: you would lose administration access."
+  },
+  "SEDE_UNICA_ACTIVA": {
+    "title": "Last active site",
+    "detail": "The only active site cannot be deactivated."
+  },
+  "VIGENCIA_TRASLAPADA": {
+    "title": "Overlapping validity",
+    "detail": "The validity period overlaps an existing one."
+  },
+  "MONEDA_CON_PRECIOS": {
+    "title": "Currency has prices",
+    "detail": "The list already has prices: its currency cannot be changed."
+  },
+  "VIGENCIA_YA_CERRADA": {
+    "title": "Validity already closed",
+    "detail": "The validity period is already closed."
+  },
+  "LISTA_DEFAULT_INACTIVA": {
+    "title": "Inactive default list",
+    "detail": "An inactive list cannot be the default, and the default list cannot be deactivated."
   }
 }

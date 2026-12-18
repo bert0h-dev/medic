@@ -48,12 +48,45 @@ export async function crearUsuarioPrueba() {
   return {
     email,
     contrasena: CONTRASENA,
-    async eliminar() {
+    /**
+     * Borra lo que la prueba creó por la UI: usuarios por correo y servicios (con sus precios)
+     * por prefijo de código. Todo con WHERE por el tenant: el dueño tiene BYPASSRLS y un DELETE
+     * sin filtro tocaría los datos de todos los tenants.
+     */
+    async eliminar(extra: { emails?: string[]; prefijoServicio?: string } = {}) {
       try {
         await enTenant(async (c) => {
-          await c.query('delete from identidad.sesion where usuario_id = $1', [id]);
-          await c.query('delete from identidad.usuario_rol where usuario_id = $1', [id]);
-          await c.query('delete from identidad.usuario where id = $1', [id]);
+          const emails = [email, ...(extra.emails ?? [])];
+          const ids = (
+            await c.query<{ id: string }>(
+              'select id from identidad.usuario where tenant_id = $1 and email = any($2)',
+              [TENANT_ID, emails],
+            )
+          ).rows.map((r) => r.id);
+          await c.query(
+            'delete from identidad.sesion where tenant_id = $1 and usuario_id = any($2)',
+            [TENANT_ID, ids],
+          );
+          await c.query(
+            'delete from identidad.usuario_rol where tenant_id = $1 and usuario_id = any($2)',
+            [TENANT_ID, ids],
+          );
+          await c.query('delete from identidad.usuario where tenant_id = $1 and id = any($2)', [
+            TENANT_ID,
+            ids,
+          ]);
+          if (extra.prefijoServicio) {
+            const filtro = `${extra.prefijoServicio.replaceAll(/[%_\\]/g, '\\$&')}%`;
+            await c.query(
+              `delete from catalogos.precio where tenant_id = $1 and servicio_id in
+                 (select id from catalogos.servicio where tenant_id = $1 and codigo like $2)`,
+              [TENANT_ID, filtro],
+            );
+            await c.query(
+              'delete from catalogos.servicio where tenant_id = $1 and codigo like $2',
+              [TENANT_ID, filtro],
+            );
+          }
         });
       } finally {
         await pool.end();

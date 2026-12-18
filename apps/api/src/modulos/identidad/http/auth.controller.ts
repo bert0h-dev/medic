@@ -1,6 +1,7 @@
 import { Body, Controller, Get, HttpCode, Post, Req, Res } from '@nestjs/common';
 import { type FastifyReply, type FastifyRequest } from 'fastify';
 import { ClsService } from 'nestjs-cls';
+import { esquemaCambiarContrasena, type PasoPendiente } from '@medic/shared';
 import { z } from 'zod';
 
 import { Publica } from '../../../plataforma/http/publica.js';
@@ -47,14 +48,38 @@ export class AuthController {
     @Body() cuerpo: unknown,
     @Req() req: FastifyRequest,
     @Res({ passthrough: true }) res: FastifyReply,
-  ): Promise<{ usuario: UsuarioPublico; segundoFactor: SegundoFactor }> {
+  ): Promise<{
+    usuario: UsuarioPublico;
+    segundoFactor: SegundoFactor;
+    pasoPendiente: PasoPendiente;
+  }> {
     const entrada = esquemaLogin.parse(cuerpo); // ZodError -> 400 VALIDACION
-    const { token, usuario, segundoFactor } = await this.auth.login(entrada, {
+    const { token, usuario, segundoFactor, pasoPendiente } = await this.auth.login(entrada, {
       ip: req.ip,
       userAgent: req.headers['user-agent'],
     });
     void res.setCookie(COOKIE_SESION, token, OPCIONES_COOKIE);
-    return { usuario, segundoFactor };
+    return { usuario, segundoFactor, pasoPendiente };
+  }
+
+  /** Con sesión pendiente (contraseña temporal) o completa (cambio voluntario). */
+  @Post('contrasena')
+  @HttpCode(200)
+  @SesionPendientePermitida()
+  async cambiarContrasena(
+    @Body() cuerpo: unknown,
+  ): Promise<{ pasoPendiente: PasoPendiente | null }> {
+    const entrada = esquemaCambiarContrasena.parse(cuerpo);
+    const sesionId = this.cls.get('sesionId');
+    if (!sesionId) throw new ErrorNegocio('NO_AUTENTICADO', 401);
+    return this.auth.cambiarContrasena(
+      {
+        usuarioId: this.usuarioId(),
+        sesionId,
+        pendiente: this.cls.get('segundoFactorPendiente') === true,
+      },
+      entrada,
+    );
   }
 
   @Post('2fa/configurar')
