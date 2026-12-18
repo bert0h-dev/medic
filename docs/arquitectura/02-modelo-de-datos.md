@@ -94,8 +94,8 @@ CREATE POLICY aislamiento ON pacientes.paciente
 
 | Tabla | Columnas clave | Notas |
 |-------|----------------|-------|
-| `outbox` | `tipo`, `version`, `sede_id`, `actor_id`, `datos jsonb`, `ocurrido_en`, `procesado_en`, `intentos`, `ultimo_error`, `disponible_en` | Índice parcial `WHERE procesado_en IS NULL`. Lectura con `FOR UPDATE SKIP LOCKED` |
-| `outbox_consumo` | `evento_id`, `handler`, `procesado_en` | PK (`evento_id`, `handler`): idempotencia por *handler* |
+| `outbox` | `tipo`, `version`, `sede_id`, `actor_id`, `datos jsonb`, `ocurrido_en`, `disponible_en`, `intentos`, `ultimo_error`, `procesado_en`, `fallido_en` | Índice parcial `(tenant_id, disponible_en) WHERE procesado_en IS NULL AND fallido_en IS NULL`. Lectura con `FOR UPDATE SKIP LOCKED`. La app no borra (sin DELETE) |
+| `outbox_consumo` | `evento_id`, `handler`, `tenant_id`, `procesado_en` | Solo SELECT/INSERT para la app. PK (`evento_id`, `handler`): idempotencia por *handler* |
 | `folio_secuencia` | `sede_id` (nullable), `tipo`, `anio` (nullable), `ultimo bigint` | PK compuesta; `UPDATE … SET ultimo = ultimo + 1 RETURNING ultimo` dentro de la transacción |
 | `archivo` | `bucket`, `llave`, `nombre_original`, `mime`, `tamano`, `sha256`, `clasificacion`, `entidad_tipo`, `entidad_id`, `paciente_id` | Metadatos de todo objeto en S3; el binario nunca va en la BD |
 | `idempotencia` | `llave`, `usuario_id`, `ruta`, `hash_peticion`, `respuesta jsonb`, `codigo_http`, `expira_en` | Para `POST` con `Idempotency-Key` |
@@ -306,7 +306,7 @@ Solo **vistas** (y, si hace falta, vistas materializadas refrescadas por un job)
 | `expediente.*` | `(tenant_id, paciente_id, creado_en desc)` | Línea de tiempo |
 | `caja.cargo` | `(tenant_id, cuenta_id)`, parcial `(paciente_id) WHERE estado IN ('pendiente','parcial')` | Cargos pendientes en caja |
 | `caja.pago` | `(tenant_id, turno_id)` | Corte |
-| `plataforma.outbox` | Parcial `(disponible_en) WHERE procesado_en IS NULL` | Despacho |
+| `plataforma.outbox` | Parcial `(tenant_id, disponible_en) WHERE procesado_en IS NULL AND fallido_en IS NULL` | Despacho |
 | `auditoria.evento` | `(tenant_id, paciente_id, ocurrido_en)`, `(tenant_id, usuario_id, ocurrido_en)` por partición | Consultas de acceso |
 
 ## 6. Datos semilla (migraciones)

@@ -8,6 +8,7 @@ import { type Config } from './plataforma/config/config.js';
 import { ConfiguracionModule } from './plataforma/config/configuracion.module.js';
 import { ConexionesModule } from './plataforma/conexiones/conexiones.module.js';
 import { ContextoModule } from './plataforma/contexto/contexto.module.js';
+import { EventosModule } from './plataforma/eventos/index.js';
 import { LoggerModule } from './plataforma/logger/logger.module.js';
 import { SaludModule } from './plataforma/salud/salud.module.js';
 
@@ -23,6 +24,7 @@ export class AppModule {
         ConexionesModule,
         ContextoModule.http,
         BdModule,
+        EventosModule,
         SaludModule,
         AuditoriaModule,
         IdentidadModule,

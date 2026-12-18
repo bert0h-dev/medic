@@ -26,6 +26,15 @@ describe('cargarConfig', () => {
     expect(cargarConfig({ ...minimo, PORT: '8080' }).http.puerto).toBe(8080);
   });
 
+  it('valida el intervalo del outbox (entero, mínimo 200)', () => {
+    expect(cargarConfig(minimo).outbox.intervaloMs).toBe(1000);
+    expect(cargarConfig({ ...minimo, OUTBOX_INTERVALO_MS: '500' }).outbox.intervaloMs).toBe(500);
+    for (const malo of ['abc', '0', '199', '1.5'])
+      expect(() => cargarConfig({ ...minimo, OUTBOX_INTERVALO_MS: malo })).toThrow(
+        /OUTBOX_INTERVALO_MS/,
+      );
+  });
+
   it('trata las variables vacías como no definidas', () => {
     expect(cargarConfig({ ...minimo, S3_ENDPOINT: '', PORT: ' ' }).http.puerto).toBe(3000);
   });

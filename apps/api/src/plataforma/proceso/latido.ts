@@ -7,7 +7,7 @@ import {
 
 /**
  * Mantiene vivo el proceso worker mientras no tenga colas propias que lo hagan
- * (BullMQ llega en la tarea 2.7). Al apagar se libera y el proceso termina.
+ * (BullMQ llegará con las primeras colas reales). Al apagar se libera y el proceso termina.
  */
 @Injectable()
 export class Latido implements OnApplicationBootstrap, OnApplicationShutdown {
@@ -18,7 +18,9 @@ export class Latido implements OnApplicationBootstrap, OnApplicationShutdown {
     this.intervalo = setInterval(() => {
       this.logger.debug('latido');
     }, 60_000);
-    this.logger.log('Worker iniciado (aún sin colas: llegan en la tarea 2.7)');
+    this.logger.log(
+      'Worker iniciado (outbox y sellado; BullMQ llegará con las primeras colas reales)',
+    );
   }
 
   onApplicationShutdown(): void {

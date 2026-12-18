@@ -26,8 +26,8 @@
 | 2.3 | Login con Argon2id, sesión opaca en cookie, expiración por inactividad, bloqueo por intentos, *rate limiting* | E2E de login/logout ✅ |
 | 2.4 | TOTP: configurar, verificar, códigos de recuperación; obligatorio para el personal | Un usuario sin 2FA no pasa del primer login ✅ |
 | 2.5 | Guard `@RequierePermiso`, sede activa, caché de permisos | Pruebas por endpoint ✅ |
-| 2.6 | Esquema `auditoria` particionado + `AuditoriaService` + interceptor `@AuditarLectura` + job de sellado y verificador | Cadena verificada en una prueba ✅ (el job usa un intervalo simple de 60 s hasta que llegue BullMQ en la 2.7) |
-| 2.7 | Outbox: publicar en la transacción, worker con `SKIP LOCKED`, `outbox_consumo`, reintentos con espera exponencial | Prueba: evento procesado una sola vez por handler aunque se reintente |
+| 2.6 | Esquema `auditoria` particionado + `AuditoriaService` + interceptor `@AuditarLectura` + job de sellado y verificador | Cadena verificada en una prueba ✅ (el job usa un intervalo simple de 60 s hasta que haya colas reales con BullMQ) |
+| 2.7 | Outbox: publicar en la transacción, worker con `SKIP LOCKED`, `outbox_consumo`, reintentos con espera exponencial | Prueba: evento procesado una sola vez por handler aunque se reintente | ✅ (el despachador usa un intervalo simple de 1 s; BullMQ llegará cuando haya colas reales)
 
 ## Semana 3 · Catálogos, frontend base y despliegue
 

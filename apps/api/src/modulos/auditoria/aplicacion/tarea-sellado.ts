@@ -15,7 +15,7 @@ const MESES_POR_ADELANTADO = 3;
 
 /**
  * Job `auditoria.sellar` (cada 60 s) y creación diaria de particiones. Intervalo simple:
- * shortcut: se cambia por una cola BullMQ repetible cuando llegue (tarea 2.7).
+ * shortcut: se cambia por una cola BullMQ repetible cuando haya colas reales.
  */
 @Injectable()
 export class TareaSellado implements OnApplicationBootstrap, OnModuleDestroy {
