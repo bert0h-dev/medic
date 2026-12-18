@@ -77,7 +77,7 @@ CREATE ROLE medic_report LOGIN NOBYPASSRLS;       -- réplica de lectura / repor
 ALTER TABLE pacientes.paciente ENABLE ROW LEVEL SECURITY;
 ALTER TABLE pacientes.paciente FORCE  ROW LEVEL SECURITY;
 
-CREATE POLICY tenant_isolation ON pacientes.paciente
+CREATE POLICY aislamiento ON pacientes.paciente
   USING      (tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid)
   WITH CHECK (tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid);
 ```
@@ -104,11 +104,11 @@ CREATE POLICY tenant_isolation ON pacientes.paciente
 
 | Tabla | Columnas clave | Notas |
 |-------|----------------|-------|
-| `tenant` | `nombre`, `slug`, `estado`, `configuracion jsonb` | Sin RLS por `tenant_id` (la fila *es* el tenant); política `id = current_setting(...)` |
-| `sede` | `nombre`, `codigo` (p. ej. `RS`, `ZR`), `zona_horaria` (IANA, `America/Tijuana`), `moneda_base`, `direccion jsonb`, `clues`, `telefono`, `activa` | La sede define zona horaria e impuestos |
-| `area` | `sede_id`, `nombre`, `tipo` (`consulta`, `laboratorio`, `imagen`, `farmacia`, `administracion`), `centro_costos` | |
-| `recurso` | `sede_id`, `area_id`, `tipo` (`consultorio`, `equipo`, `sala`), `nombre`, `activo` | Agendable |
-| `configuracion_sede` | `sede_id`, `clave`, `valor jsonb` | Recordatorios (horas), tolerancia de no-show, no-show automático, etc. |
+| `tenant` | `nombre`, `slug` (único), `estado` (`activo`, `suspendido`), `configuracion jsonb` | Sin `tenant_id` (la fila *es* el tenant); política `aislamiento` sobre `id` |
+| `sede` | `nombre`, `codigo` (p. ej. `RS`, `ZR`), `zona_horaria` (IANA, `America/Tijuana`), `moneda_base`, `direccion jsonb`, `clues`, `telefono`, `activa` | La sede define zona horaria e impuestos. Único (`tenant_id`, `codigo`); `moneda_base` en (`MXN`, `USD`) |
+| `area` | `sede_id`, `nombre`, `tipo` (`consulta`, `laboratorio`, `imagen`, `farmacia`, `administracion`), `centro_costos` | Único (`tenant_id`, `sede_id`, `nombre`) y (`id`, `sede_id`) para la FK compuesta de `recurso` |
+| `recurso` | `sede_id`, `area_id`, `tipo` (`consultorio`, `equipo`, `sala`), `nombre`, `activo` | Agendable. FK compuesta (`area_id`, `sede_id`) → `area`: el área es de la misma sede. Único (`tenant_id`, `sede_id`, `nombre`) |
+| `configuracion_sede` | `sede_id`, `clave`, `valor jsonb` | Recordatorios (horas), tolerancia de no-show, no-show automático, etc. Único (`tenant_id`, `sede_id`, `clave`) |
 
 ### 4.3 `identidad`
 
@@ -308,4 +308,4 @@ Solo **vistas** (y, si hace falta, vistas materializadas refrescadas por un job)
 - Especialidades de CMP (11) con banderas de confidencialidad.
 - Plantillas clínicas base v1 (historia clínica general, nota SOAP, gineco-obstétrica, pediatría, oftalmología, psicología).
 - Plantillas de mensajes es/en.
-- Tenant `cmp` con sus 2 sedes (`RS` Rosarito, `ZR` Zona Río) en `America/Tijuana`, solo en el ambiente que corresponde.
+- Tenant `cmp` con sus 2 sedes (`RS` Rosarito, `ZR` Zona Río) en `America/Tijuana`: no es migración (depende del ambiente); vive en `apps/api/db/semillas/cmp.ts` y se corre con `pnpm db:seed` (idempotente, UUID de tenant fijo).

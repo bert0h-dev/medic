@@ -30,7 +30,7 @@ medic/
 │   │   │       └── reportes/
 │   │   ├── db/
 │   │   │   ├── migraciones/          # SQL generado + SQL manual (RLS, triggers, EXCLUDE); migrar.ts
-│   │   │   └── semillas/             # catálogos globales, permisos, roles, plantillas
+│   │   │   └── semillas/             # tenant CMP (cmp.ts, `pnpm db:seed`, idempotente), catálogos, permisos, roles
 │   │   ├── plantillas-pdf/           # HTML/CSS de receta, ticket, corte, CFDI (es/en)
 │   │   └── test/                     # integración y utilidades
 │   ├── web/                          # React SPA del personal
