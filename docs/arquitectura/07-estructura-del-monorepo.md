@@ -32,7 +32,7 @@ medic/
 │   │   │   ├── migraciones/          # SQL generado + SQL manual (RLS, triggers, EXCLUDE); migrar.ts
 │   │   │   └── semillas/             # catálogos globales, permisos, roles, plantillas
 │   │   ├── plantillas-pdf/           # HTML/CSS de receta, ticket, corte, CFDI (es/en)
-│   │   └── test/                     # integración (Testcontainers) y utilidades
+│   │   └── test/                     # integración y utilidades
 │   ├── web/                          # React SPA del personal
 │   │   └── src/
 │   │       ├── rutas/                # TanStack Router (archivos por ruta)
@@ -127,7 +127,7 @@ Reglas:
 | **TypeScript** estricto | `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes` |
 | **ESLint** (flat config) + `eslint-plugin-boundaries` + **Prettier** | Calidad y fronteras de módulos |
 | **Vitest** | Pruebas unitarias (backend y frontend) |
-| **Testcontainers** | Pruebas de integración contra PostgreSQL 18 real (misma versión mayor que Neon) (RLS, triggers y EXCLUDE incluidos) |
+| **PostgreSQL 18 en CI** (servicio de GitHub Actions) | Pruebas de integración contra PostgreSQL 18 real (misma versión mayor que Neon) (RLS, triggers y EXCLUDE incluidos) |
 | **Playwright** | E2E de los flujos críticos (agendar → check-in → cobro → consulta → firma → CFDI en sandbox) |
 | **Drizzle Kit** | Generación de migraciones (más SQL manual para RLS, triggers y políticas) |
 | **Lefthook** o Husky + lint-staged | *Hooks* de git: formato y lint en los archivos modificados |
