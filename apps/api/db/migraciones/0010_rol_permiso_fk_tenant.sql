@@ -1,0 +1,3 @@
+-- El UNIQUE debe existir antes de la FK compuesta que lo referencia.
+ALTER TABLE "identidad"."rol" ADD CONSTRAINT "rol_id_tenant_id_unique" UNIQUE("id","tenant_id");--> statement-breakpoint
+ALTER TABLE "identidad"."rol_permiso" ADD CONSTRAINT "rol_permiso_rol_id_tenant_id_rol_id_tenant_id_fk" FOREIGN KEY ("rol_id","tenant_id") REFERENCES "identidad"."rol"("id","tenant_id") ON DELETE no action ON UPDATE no action;

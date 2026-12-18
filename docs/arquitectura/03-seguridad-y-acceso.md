@@ -100,6 +100,22 @@ firmar(@Param('id') id: string, @Body() dto: FirmarNotaDto) { ... }
 | `cajero` | Caja, pagos, turnos propios, CFDI | 10 % |
 | `auditor` | Solo lectura de bitácora y reportes | — |
 
+#### Matriz rol × permiso (sembrada en la migración `0009_permisos_y_roles`)
+
+| Rol | Permisos |
+|-----|----------|
+| `administrador` | `identidad.usuario.leer`, `identidad.usuario.crear`, `identidad.usuario.editar`, `identidad.usuario.bloquear`, `identidad.rol.leer`, `identidad.rol.administrar`, `organizacion.sede.administrar`, `organizacion.recurso.administrar`, `organizacion.configuracion.administrar`, `catalogos.servicio.leer`, `catalogos.servicio.administrar`, `catalogos.precio.leer`, `catalogos.precio.administrar`, `catalogos.impuesto.administrar`, `medicos.medico.leer`, `medicos.medico.administrar`, `medicos.esquema_pago.leer`, `medicos.esquema_pago.administrar`, `agenda.horario.administrar`, `agenda.politica.administrar`, `notificaciones.plantilla.administrar`, `notificaciones.mensaje.leer`, `facturacion.emisor.administrar`, `facturacion.exportar`, `reportes.operativos.leer`, `reportes.financieros.leer`, `auditoria.evento.leer` |
+| `director_medico` | `expediente.leer`, `expediente.leer_todos`, `expediente.documento.leer`, `expediente.exportar`, `pacientes.paciente.leer`, `pacientes.paciente.fusionar`, `pacientes.confidencialidad.administrar`, `identidad.acceso_emergencia.revisar`, `notificaciones.plantilla.administrar`, `reportes.clinicos.leer`, `auditoria.evento.leer` |
+| `gerente_sede` | `pacientes.paciente.leer`, `agenda.cita.leer`, `agenda.cita.crear`, `agenda.cita.editar`, `agenda.cita.cancelar`, `agenda.cita.checkin`, `agenda.cita.sobrecupo`, `agenda.cita.leer_todas`, `agenda.no_show.condonar`, `caja.cargo.leer`, `caja.cargo.crear_manual`, `caja.cargo.cancelar`, `caja.pago.registrar`, `caja.pago.cancelar`, `caja.descuento.aplicar`, `caja.turno.abrir`, `caja.turno.cerrar`, `caja.turno.ver_todos`, `caja.tipo_cambio.capturar`, `caja.excepcion_checkin.autorizar`, `facturacion.cfdi.emitir`, `facturacion.cfdi.cancelar`, `facturacion.cfdi.leer`, `facturacion.global.emitir`, `notificaciones.mensaje.leer`, `reportes.operativos.leer`, `reportes.financieros.leer` |
+| `medico` | `pacientes.paciente.leer`, `agenda.cita.leer`, `agenda.cita.editar`, `expediente.leer`, `expediente.nota.crear`, `expediente.nota.firmar`, `expediente.nota.cofirmar`, `expediente.signos.registrar`, `expediente.receta.crear`, `expediente.receta.firmar`, `expediente.orden.crear`, `expediente.documento.subir`, `expediente.documento.leer`, `expediente.nota.liberar_paciente`, `identidad.acceso_emergencia.solicitar`, `reportes.propios.leer` |
+| `medico_pasante` | `pacientes.paciente.leer`, `agenda.cita.leer`, `agenda.cita.editar`, `expediente.leer`, `expediente.nota.crear`, `expediente.signos.registrar`, `expediente.receta.crear`, `expediente.orden.crear`, `expediente.documento.subir`, `expediente.documento.leer`, `expediente.nota.liberar_paciente`, `identidad.acceso_emergencia.solicitar`, `reportes.propios.leer` |
+| `enfermeria` | `pacientes.paciente.leer`, `agenda.cita.leer`, `agenda.cita.leer_todas`, `expediente.leer`, `expediente.signos.registrar` |
+| `recepcion` | `pacientes.paciente.leer`, `pacientes.paciente.crear`, `pacientes.paciente.editar`, `pacientes.consentimiento.registrar`, `agenda.cita.leer`, `agenda.cita.crear`, `agenda.cita.editar`, `agenda.cita.cancelar`, `agenda.cita.checkin`, `agenda.cita.leer_todas`, `caja.cargo.leer`, `caja.pago.registrar`, `caja.descuento.aplicar`, `caja.turno.abrir`, `caja.turno.cerrar`, `notificaciones.mensaje.leer` |
+| `cajero` | `pacientes.paciente.leer`, `caja.cargo.leer`, `caja.cargo.crear_manual`, `caja.pago.registrar`, `caja.descuento.aplicar`, `caja.turno.abrir`, `caja.turno.cerrar`, `facturacion.cfdi.emitir`, `facturacion.cfdi.leer` |
+| `auditor` | `auditoria.evento.leer`, `reportes.operativos.leer`, `reportes.financieros.leer` |
+
+Matriz inicial propuesta en la tarea 2.2; ajustarla con CMP.
+
 Un usuario puede tener varios roles (por ejemplo, el director médico también es `medico`). Los permisos se suman; el descuento máximo es el mayor entre sus roles.
 
 ## 5. Acceso clínico: relación de atención y confidencialidad
