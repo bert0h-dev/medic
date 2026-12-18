@@ -1,0 +1,58 @@
+{
+  "VALIDACION": {
+    "title": "Invalid data",
+    "detail": "Check the highlighted fields."
+  },
+  "NO_AUTENTICADO": {
+    "title": "Not authenticated",
+    "detail": "Sign in to continue."
+  },
+  "ACCESO_DENEGADO": {
+    "title": "Access denied",
+    "detail": "You do not have permission to perform this action."
+  },
+  "SEDE_ACTIVA_REQUERIDA": {
+    "title": "Active branch required",
+    "detail": "Choose the branch you are going to work in."
+  },
+  "NO_ENCONTRADO": {
+    "title": "Not found",
+    "detail": "The requested resource does not exist."
+  },
+  "CONFLICTO": {
+    "title": "Conflict",
+    "detail": "The operation conflicts with the current state."
+  },
+  "REGLA_DE_NEGOCIO": {
+    "title": "Business rule",
+    "detail": "The operation does not satisfy a business rule."
+  },
+  "DEMASIADAS_PETICIONES": {
+    "title": "Too many requests",
+    "detail": "Wait a moment and try again."
+  },
+  "CREDENCIALES_INVALIDAS": {
+    "title": "Invalid credentials",
+    "detail": "The clinic, email or password is incorrect."
+  },
+  "CUENTA_BLOQUEADA": {
+    "title": "Account temporarily locked",
+    "detail": "Too many failed attempts. Try again in {minutos} minute(s)."
+  },
+  "SEGUNDO_FACTOR_REQUERIDO": {
+    "title": "Second factor required",
+    "detail": "Complete two-step verification to continue."
+  },
+  "CODIGO_INVALIDO": {
+    "title": "Invalid code",
+    "detail": "The code is incorrect or has already been used."
+  },
+  "CABECERA_REQUERIDA": {
+    "title": "Required header",
+    "detail": "The X-Requested-With header is missing."
+  },
+  "ERROR_INTERNO": {
+    "title": "Internal error",
+    "detail": "An unexpected error occurred. If it persists, quote the traceId."
+  }
+}

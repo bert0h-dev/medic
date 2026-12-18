@@ -1,4 +1,5 @@
 /** Cliente fetch único: agrega X-Requested-With (CSRF) y convierte problem+json en ErrorApi. */
+import { type CodigoError } from '@medic/shared';
 
 export interface ProblemaApi {
   type?: string;
@@ -13,7 +14,7 @@ export interface ProblemaApi {
 
 export class ErrorApi extends Error {
   readonly status: number;
-  readonly codigo: string;
+  readonly codigo: CodigoError | 'RED' | 'DESCONOCIDO';
   readonly detalle: string;
   readonly traceId: string | undefined;
   readonly errores: unknown;
@@ -23,7 +24,8 @@ export class ErrorApi extends Error {
     super(detalle || `HTTP ${String(status)}`);
     this.name = 'ErrorApi';
     this.status = status;
-    this.codigo = problema.codigo ?? (status === 0 ? 'RED' : 'DESCONOCIDO');
+    this.codigo =
+      (problema.codigo as CodigoError | undefined) ?? (status === 0 ? 'RED' : 'DESCONOCIDO');
     this.detalle = detalle;
     this.traceId = problema.traceId;
     this.errores = problema.errores;

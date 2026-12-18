@@ -1,3 +1,4 @@
+import type { CodigoPermiso } from '@medic/shared';
 import {
   Banknote,
   CalendarDays,
@@ -24,7 +25,7 @@ export interface Modulo {
   ruta: string;
   icono: LucideIcon;
   /** Basta con tener uno de estos permisos; un `*` final es un prefijo (cualquier `reportes.*.leer`). */
-  permisos: string[];
+  permisos: (CodigoPermiso | 'reportes.*.leer')[];
 }
 
 export const MODULOS: Modulo[] = [

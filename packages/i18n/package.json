@@ -5,14 +5,19 @@
   "description": "Traducciones es / en de la interfaz (JSON)",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./dist/index.js"
+    }
   },
   "scripts": {
+    "build": "tsc -p tsconfig.build.json",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run "
   },
   "devDependencies": {
+    "@medic/shared": "workspace:*",
     "vitest": "^5.1.2"
   }
 }

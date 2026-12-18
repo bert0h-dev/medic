@@ -35,7 +35,7 @@
 |---|-------|-------------------|
 | 3.1 | Esquema `catalogos`: especialidades, servicios, listas de precios, precios con vigencia, tasas de impuesto por sede; `resolverPrecio()` y `tasaImpuesto()` en `dominio/` | Pruebas unitarias de resolución (médico+sede > médico > sede > general; vigencias) |
 | 3.2 | Semillas globales: CIE-10, catálogos SAT, códigos postales | Búsqueda `GET /cie10?q=diab` en < 100 ms |
-| 3.3 | `packages/shared` (dinero con decimal.js, fechas con zona, enums, códigos de error) y `packages/i18n` | Pruebas de redondeo y conversión |
+| 3.3 ✅ | `packages/shared` (dinero con decimal.js, fechas con zona, enums, códigos de error) y `packages/i18n` | Pruebas de redondeo y conversión ✅ |
 | 3.4 | `apps/web`: Vite + TanStack Router/Query + shadcn/ui + i18next; login, 2FA, selector de sede, layout con menú por permisos | Login funcional contra la API ✅ |
 | 3.5 | Pantallas de administración mínimas: usuarios/roles, sedes/consultorios, servicios/precios | CRUD funcional |
 | 3.6 | Plataforma de archivos (S3 + URL firmadas) y PDF (Gotenberg) con una plantilla de prueba es/en | PDF de prueba descargable |

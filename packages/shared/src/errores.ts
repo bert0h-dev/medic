@@ -8,8 +8,25 @@ export const CODIGOS_ERROR = {
   REGLA_DE_NEGOCIO: 'REGLA_DE_NEGOCIO',
   DEMASIADAS_PETICIONES: 'DEMASIADAS_PETICIONES',
   ERROR_INTERNO: 'ERROR_INTERNO',
+  // De negocio (el status lo fija quien lanza el error)
+  SEDE_ACTIVA_REQUERIDA: 'SEDE_ACTIVA_REQUERIDA',
+  CREDENCIALES_INVALIDAS: 'CREDENCIALES_INVALIDAS',
+  CUENTA_BLOQUEADA: 'CUENTA_BLOQUEADA',
+  SEGUNDO_FACTOR_REQUERIDO: 'SEGUNDO_FACTOR_REQUERIDO',
+  CODIGO_INVALIDO: 'CODIGO_INVALIDO',
+  CABECERA_REQUERIDA: 'CABECERA_REQUERIDA',
 } as const;
-export type CodigoErrorGenerico = keyof typeof CODIGOS_ERROR;
+/** Todos los códigos; cada uno debe tener mensaje es/en en `@medic/i18n` (lo verifica una prueba). */
+export type CodigoError = keyof typeof CODIGOS_ERROR;
+export type CodigoErrorGenerico =
+  | 'VALIDACION'
+  | 'NO_AUTENTICADO'
+  | 'ACCESO_DENEGADO'
+  | 'NO_ENCONTRADO'
+  | 'CONFLICTO'
+  | 'REGLA_DE_NEGOCIO'
+  | 'DEMASIADAS_PETICIONES'
+  | 'ERROR_INTERNO';
 
 /** Status HTTP de cada código genérico. */
 export const STATUS_DE_CODIGO: Record<CodigoErrorGenerico, number> = {
