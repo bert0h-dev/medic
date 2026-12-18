@@ -1,4 +1,5 @@
 /** Respuestas problem+json del filtro global sobre Fastify real. */
+import { type CodigoError } from '@medic/shared';
 import { Controller, Get, Module, NotFoundException } from '@nestjs/common';
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
 import { Test } from '@nestjs/testing';
@@ -20,7 +21,7 @@ class PruebaController {
   }
   @Get('sin-textos')
   sinTextos(): never {
-    throw new ErrorNegocio('CITA_EMPALMADA', 409);
+    throw new ErrorNegocio('CITA_EMPALMADA' as CodigoError, 409);
   }
   @Get('zod')
   zod(): never {

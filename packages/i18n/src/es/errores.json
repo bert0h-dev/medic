@@ -1,0 +1,58 @@
+{
+  "VALIDACION": {
+    "title": "Datos inválidos",
+    "detail": "Revisa los campos marcados."
+  },
+  "NO_AUTENTICADO": {
+    "title": "No autenticado",
+    "detail": "Inicia sesión para continuar."
+  },
+  "ACCESO_DENEGADO": {
+    "title": "Acceso denegado",
+    "detail": "No tienes permiso para realizar esta acción."
+  },
+  "SEDE_ACTIVA_REQUERIDA": {
+    "title": "Sede activa requerida",
+    "detail": "Elige la sede con la que vas a trabajar."
+  },
+  "NO_ENCONTRADO": {
+    "title": "No encontrado",
+    "detail": "El recurso solicitado no existe."
+  },
+  "CONFLICTO": {
+    "title": "Conflicto",
+    "detail": "La operación entra en conflicto con el estado actual."
+  },
+  "REGLA_DE_NEGOCIO": {
+    "title": "Regla de negocio",
+    "detail": "La operación no cumple una regla de negocio."
+  },
+  "DEMASIADAS_PETICIONES": {
+    "title": "Demasiadas peticiones",
+    "detail": "Espera un momento e inténtalo de nuevo."
+  },
+  "CREDENCIALES_INVALIDAS": {
+    "title": "Credenciales inválidas",
+    "detail": "La clínica, el correo o la contraseña no son correctos."
+  },
+  "CUENTA_BLOQUEADA": {
+    "title": "Cuenta bloqueada temporalmente",
+    "detail": "Demasiados intentos fallidos. Inténtalo de nuevo en {minutos} minuto(s)."
+  },
+  "SEGUNDO_FACTOR_REQUERIDO": {
+    "title": "Segundo factor requerido",
+    "detail": "Completa la verificación en dos pasos para continuar."
+  },
+  "CODIGO_INVALIDO": {
+    "title": "Código inválido",
+    "detail": "El código no es correcto o ya fue usado."
+  },
+  "CABECERA_REQUERIDA": {
+    "title": "Cabecera requerida",
+    "detail": "Falta la cabecera X-Requested-With."
+  },
+  "ERROR_INTERNO": {
+    "title": "Error interno",
+    "detail": "Ocurrió un error inesperado. Si persiste, indica el traceId."
+  }
+}

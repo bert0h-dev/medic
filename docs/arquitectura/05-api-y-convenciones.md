@@ -93,6 +93,8 @@ Los mensajes `title` y `detail` se traducen según el idioma del usuario; el `co
 
 Nunca se usan `number` para dinero, ni fechas sin zona para instantes.
 
+Implementación en `@medic/shared`: `Dinero` (`decimal.js`, redondeo bancario a 2 decimales por línea, 6 decimales intermedios al convertir), `esquemaMonto` (string con hasta 2 decimales), `esquemaTipoCambio` (hasta 6) y `esquemaDinero`. El tipo de cambio es MXN por 1 USD. Los instantes se serializan en ISO UTC y los días de agenda se consultan con `rangoDelDia(fecha, zona)` = `[desde, hasta)` en UTC. Los mensajes de error viven en `@medic/i18n` (namespace `errores`, claves = códigos de error).
+
 ## 7. Tiempo real
 
 - Un *gateway* de WebSocket (Socket.IO) para el **tablero del día**, la cola del médico y los avisos internos (co-firma pendiente).

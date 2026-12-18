@@ -44,7 +44,7 @@ medic/
 ├── packages/
 │   ├── shared/                       # Zod: DTOs, enums, códigos de error, permisos, dinero, fechas
 │   ├── ui/                           # componentes shadcn/ui + Tailwind preset
-│   └── i18n/                         # traducciones es / en (JSON, namespace `web`; recursos para i18next)
+│   └── i18n/                         # traducciones es / en (JSON, namespaces `web` y `errores`; recursos para i18next)
 ├── infra/
 │   ├── docker/                       # Dockerfile (multi-stage), compose.yml
 │   └── terraform/                    # modulos/{aws,azure,gcp} + ambientes/{pruebas,produccion}

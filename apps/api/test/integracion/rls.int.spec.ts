@@ -33,21 +33,19 @@ describe.skipIf(!hay)('RLS con app.tenant_id', () => {
 
   beforeAll(async () => {
     const dueno = drizzle(nuevoPool(urlDueno!, 1));
-    await dueno.execute(sql.raw(`create schema ${esquema}`));
-    await dueno.execute(sql.raw(`grant usage on schema ${esquema} to medic_app`));
-    await dueno.execute(
-      sql.raw(
+    // Una sola transacción: rls-forzado.int.spec.ts no debe ver la tabla sin RLS forzado.
+    await dueno.transaction(async (tx) => {
+      for (const sentencia of [
+        `create schema ${esquema}`,
+        `grant usage on schema ${esquema} to medic_app`,
         `create table ${esquema}.nota (id uuid primary key default gen_random_uuid(), tenant_id uuid not null, texto text not null)`,
-      ),
-    );
-    await dueno.execute(sql.raw(`grant select, insert on ${esquema}.nota to medic_app`));
-    await dueno.execute(sql.raw(`alter table ${esquema}.nota enable row level security`));
-    await dueno.execute(sql.raw(`alter table ${esquema}.nota force row level security`));
-    await dueno.execute(
-      sql.raw(
+        `grant select, insert on ${esquema}.nota to medic_app`,
+        `alter table ${esquema}.nota enable row level security`,
+        `alter table ${esquema}.nota force row level security`,
         `create policy aislamiento on ${esquema}.nota using (${expresion}) with check (${expresion})`,
-      ),
-    );
+      ])
+        await tx.execute(sql.raw(sentencia));
+    });
     // Se inserta con el tenant fijado: FORCE aplica también al dueño.
     for (const [tenant, texto] of [
       [tenantA, 'a1'],
