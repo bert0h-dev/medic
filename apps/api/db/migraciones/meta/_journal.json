@@ -99,6 +99,13 @@
       "when": 1797566170953,
       "tag": "0013_auditoria_evento",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797567178574,
+      "tag": "0014_outbox",
+      "breakpoints": true
     }
   ]
 }

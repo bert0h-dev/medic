@@ -88,6 +88,12 @@ interface EventoDominio<T> {
 }
 ```
 
+**Publicar** (cualquier módulo, en la transacción del cambio): `publicador.publicar(tx, { tipo, datos, sedeId? })` (`PublicadorEventos`, en `plataforma/eventos`). Tenant y actor salen del contexto; sin tenant falla. Si la transacción hace rollback, el evento no existe.
+
+**Suscribirse**: método de un provider con `@ManejadorEvento('tipo', { nombre: 'modulo.handler' })`, firma `(evento, tx) => Promise<void>`. El `nombre` es estable (llave de idempotencia en `outbox_consumo`; no renombrar) y único: un duplicado impide arrancar el worker. Todo efecto en BD debe hacerse con el `tx` recibido.
+
+**Despacho** (worker, `DespachadorOutbox`, intervalo de 1 s, `OUTBOX_INTERVALO_MS`): por tenant toma hasta 50 eventos listos (`FOR UPDATE SKIP LOCKED`, por `id`). Cada handler corre en un **SAVEPOINT** junto con su fila de `outbox_consumo`: si falla, solo se revierten sus efectos y los demás handlers del evento siguen. Un evento se marca `procesado_en` cuando todos sus handlers están consumidos (sin handlers: procesado). Si alguno falló: `intentos + 1`, `ultimo_error` (solo el mensaje, 500 caracteres; nunca `datos`) y `disponible_en = now() + min(2^intentos × 5 s, 1 h)` ±20%. Al 10.º intento se fija `fallido_en` y deja de tomarse (requiere intervención manual; `estadoOutbox(tenantId)` expone pendientes, fallidos y el más antiguo, para la 3.8). Intervalo simple: BullMQ llegará cuando haya colas reales.
+
 ### Catálogo (MVP)
 
 | Evento | Publicado por | Datos clave | Suscriptores → efecto |

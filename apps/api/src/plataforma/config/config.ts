@@ -16,6 +16,9 @@ const esquemaEntorno = z.object({
   PORT: z.coerce.number().int().min(1).max(65_535).default(3000),
   LOG_NIVEL: z.enum(NIVELES_LOG).default('log'),
 
+  // Intervalo del despachador del outbox (mínimo 200 ms para no saturar la BD)
+  OUTBOX_INTERVALO_MS: z.coerce.number().int().min(200).default(1000),
+
   DATABASE_URL: urlCon(/^postgres(ql)?$/),
 
   REDIS_URL: urlCon(/^rediss?$/),
@@ -42,6 +45,7 @@ export interface Config {
   http: { host: string; puerto: number };
   logNivel: NivelLog;
   bd: { url: string };
+  outbox: { intervaloMs: number };
   redis: { url: string; prefijo: string };
   s3: {
     endpoint: string | undefined;
@@ -78,6 +82,7 @@ export function cargarConfig(env: NodeJS.ProcessEnv = process.env): Config {
     http: { host: e.HOST, puerto: e.PORT },
     logNivel: e.LOG_NIVEL,
     bd: { url: e.DATABASE_URL },
+    outbox: { intervaloMs: e.OUTBOX_INTERVALO_MS },
     redis: { url: e.REDIS_URL, prefijo: e.REDIS_PREFIJO },
     s3: {
       endpoint: e.S3_ENDPOINT,
