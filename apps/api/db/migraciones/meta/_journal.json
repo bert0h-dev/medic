@@ -36,6 +36,20 @@
       "when": 1797556915358,
       "tag": "0004_folios_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797558623256,
+      "tag": "0005_organizacion",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797558623685,
+      "tag": "0006_organizacion_rls",
+      "breakpoints": true
     }
   ]
 }

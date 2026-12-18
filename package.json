@@ -24,7 +24,8 @@
     "infra:preparar": "pnpm --filter @medic/tools-infra preparar",
     "infra:verificar": "pnpm --filter @medic/tools-infra verificar",
     "db:generate": "pnpm --filter @medic/api db:generate",
-    "db:migrate": "pnpm --filter @medic/api db:migrate"
+    "db:migrate": "pnpm --filter @medic/api db:migrate",
+    "db:seed": "pnpm --filter @medic/api db:seed"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
