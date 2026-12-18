@@ -3,10 +3,12 @@ import type { Idioma } from '@medic/shared';
 import { randomUUIDv7 } from 'node:crypto';
 import { ClsModule, type ClsStore } from 'nestjs-cls';
 
-/** Datos que viajan con cada petición/job. El tenant lo asigna la autenticación (semana 2). */
+/** Datos que viajan con cada petición/job. Tenant, usuario y sesión los asigna el middleware de sesión. */
 export interface ContextoPeticion extends ClsStore {
   tenantId?: string;
-  /** Lo fija la sesión (semana 2); sin valor se usa `es`. */
+  usuarioId?: string;
+  sesionId?: string;
+  /** Lo fija la sesión; sin valor se usa `es`. */
   idioma?: Idioma;
 }
 

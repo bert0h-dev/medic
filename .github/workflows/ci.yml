@@ -26,11 +26,28 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
+      # Rate limiting y sesiones (E2E de auth). Desechable, solo datos sintéticos.
+      redis:
+        image: redis:8
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
 
     env:
       # Como en Neon: el dueño migra y no es superusuario; la app entra como medic_app (sin BYPASSRLS).
       DATABASE_URL_MIGRACIONES: postgresql://medic_owner:owner_ci@localhost:5432/medic
       DATABASE_URL: postgresql://medic_app:app_ci@localhost:5432/medic
+      REDIS_URL: redis://localhost:6379
+      # Exigidas por la configuración para arrancar AppModule; ninguna se conecta al iniciar
+      # (S3 y Redis son perezosos; Gotenberg y SMTP aún no tienen cliente). Valores ficticios.
+      S3_BUCKET: medic-ci
+      S3_ACCESS_KEY: ci
+      S3_SECRET_KEY: ci-secreto
+      GOTENBERG_URL: http://localhost:3001
+      SMTP_URL: smtp://localhost:1025
 
     steps:
       - uses: actions/checkout@v5

@@ -104,7 +104,7 @@ CREATE POLICY aislamiento ON pacientes.paciente
 
 | Tabla | Columnas clave | Notas |
 |-------|----------------|-------|
-| `tenant` | `nombre`, `slug` (único), `estado` (`activo`, `suspendido`), `configuracion jsonb` | Sin `tenant_id` (la fila *es* el tenant); política `aislamiento` sobre `id` |
+| `tenant` | `nombre`, `slug` (único), `estado` (`activo`, `suspendido`), `configuracion jsonb` | Sin `tenant_id` (la fila *es* el tenant); política `aislamiento` sobre `id`, más `resolver_slug` (solo SELECT, por `app.tenant_slug`) para resolver el tenant en el login (ADR-011) |
 | `sede` | `nombre`, `codigo` (p. ej. `RS`, `ZR`), `zona_horaria` (IANA, `America/Tijuana`), `moneda_base`, `direccion jsonb`, `clues`, `telefono`, `activa` | La sede define zona horaria e impuestos. Único (`tenant_id`, `codigo`); `moneda_base` en (`MXN`, `USD`) |
 | `area` | `sede_id`, `nombre`, `tipo` (`consulta`, `laboratorio`, `imagen`, `farmacia`, `administracion`), `centro_costos` | Único (`tenant_id`, `sede_id`, `nombre`) y (`id`, `sede_id`) para la FK compuesta de `recurso` |
 | `recurso` | `sede_id`, `area_id`, `tipo` (`consultorio`, `equipo`, `sala`), `nombre`, `activo` | Agendable. FK compuesta (`area_id`, `sede_id`) → `area`: el área es de la misma sede. Único (`tenant_id`, `sede_id`, `nombre`) |
@@ -117,9 +117,9 @@ CREATE POLICY aislamiento ON pacientes.paciente
 | Tabla | Columnas clave | Notas |
 |-------|----------------|-------|
 | `usuario` | `email citext`, `nombre`, `apellidos`, `telefono`, `password_hash` (Argon2id), `totp_secreto_cifrado bytea`, `totp_activo`, `codigos_recuperacion_hash text[]`, `idioma`, `estado` (`activo`, `bloqueado`, `baja`), `intentos_fallidos`, `bloqueado_hasta`, `ultimo_acceso_en`, `pin_firma_hash` | `UNIQUE (tenant_id, email)` |
-| `sesion` | `usuario_id`, `token_hash` (SHA-256), `creada_en`, `ultima_actividad_en`, `expira_en`, `ip inet`, `user_agent`, `revocada_en`, `sede_activa_id` | También en Redis para validación rápida; la BD es la fuente de verdad |
+| `sesion` | `usuario_id`, `token_hash` (SHA-256), `creada_en`, `ultima_actividad_en`, `expira_en`, `ip inet`, `user_agent`, `revocada_en`, `segundo_factor_en` (null hasta verificar el TOTP; la 2.3 la llena al crear la sesión), `sede_activa_id` | También en Redis para validación rápida; la BD es la fuente de verdad. Políticas: `aislamiento` y `resolver_token` (solo SELECT, por `app.token_hash`, ADR-011) |
 | `permiso` | `codigo` (`expediente.nota.firmar`), `modulo`, `descripcion` | **Global** (sin tenant, sin RLS): catálogo sembrado por migración; `medic_app` solo tiene SELECT (`REVOKE` de escritura) |
-| `rol` | `tenant_id` (nullable), `nombre`, `codigo`, `descuento_max_pct numeric(5,2)` | `tenant_id` null = rol de sistema (reemplaza a `es_sistema`). Único (`tenant_id`, `codigo`) con NULLS NOT DISTINCT. Políticas: `lectura` (sistema + propios) y `aislamiento` (escritura solo de lo propio); el tenant puede crear más roles |
+| `rol` | `tenant_id` (nullable), `nombre`, `codigo`, `descuento_max_pct numeric(5,2)`, `inactividad_min integer` (default 15, CHECK > 0; 30 en `administrador` y `auditor`) | `tenant_id` null = rol de sistema (reemplaza a `es_sistema`). Único (`tenant_id`, `codigo`) con NULLS NOT DISTINCT. Políticas: `lectura` (sistema + propios) y `aislamiento` (escritura solo de lo propio); el tenant puede crear más roles |
 | `rol_permiso` | `tenant_id` (nullable, igual al de su rol), `rol_id`, `permiso_codigo` | Mismas políticas que `rol` (el `tenant_id` evita el join en la RLS) |
 | `usuario_rol` | `usuario_id`, `rol_id`, `sede_id` (null = todas) | Un usuario puede tener varios roles, por sede |
 | `acceso_emergencia` | `usuario_id`, `paciente_id`, `motivo`, `inicio`, `expira_en`, `revisado_por`, `revisado_en`, `dictamen` | "Romper el cristal": 4 h por defecto; notifica al director médico. **Pendiente**: requiere `pacientes`; se crea después |

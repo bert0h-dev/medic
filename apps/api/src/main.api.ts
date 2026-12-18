@@ -18,7 +18,7 @@ const app = await NestFactory.create<NestFastifyApplication>(
   { bufferLogs: true },
 );
 app.useLogger(app.get(Logger));
-configurarAppHttp(app);
+await configurarAppHttp(app);
 
 await app.listen(config.http.puerto, config.http.host);
 app

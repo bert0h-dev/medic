@@ -8,13 +8,21 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
 import { z } from 'zod';
 
+import { hashearContrasena } from '../../src/modulos/identidad/infra/contrasenas.ts';
 import { conTransaccion } from '../../src/plataforma/bd/transaccion.ts';
 // UUID fijo: bajo RLS no se puede buscar el tenant por slug sin conocer su id.
 const TENANT_ID = '0198a000-0000-7000-8000-000000000c3d';
 
-const { DATABASE_URL_MIGRACIONES } = z
-  .object({ DATABASE_URL_MIGRACIONES: z.string().regex(/^postgres(ql)?:\/\//) })
-  .parse(process.env);
+const { DATABASE_URL_MIGRACIONES, SEMILLA_ADMIN_CONTRASENA } = z
+  .object({
+    DATABASE_URL_MIGRACIONES: z.string().regex(/^postgres(ql)?:\/\//),
+    // Solo desarrollo: sin ella no se crea el usuario administrador
+    SEMILLA_ADMIN_CONTRASENA: z.string().min(12).optional(),
+  })
+  .parse(Object.fromEntries(Object.entries(process.env).filter(([, v]) => v !== '')));
+const hashAdmin = SEMILLA_ADMIN_CONTRASENA
+  ? await hashearContrasena(SEMILLA_ADMIN_CONTRASENA)
+  : null;
 
 const SEDES = [
   { codigo: 'RS', nombre: 'Rosarito', consultorios: 12 },
@@ -83,6 +91,27 @@ try {
         insert into organizacion.configuracion_sede (id, tenant_id, sede_id, clave, valor)
         values (${randomUUIDv7()}, ${TENANT_ID}, ${sedeId}, 'recordatorios_horas', '[24, 2]'::jsonb)
         on conflict (tenant_id, sede_id, clave) do update set valor = excluded.valor`);
+    }
+
+    if (hashAdmin) {
+      const usuarioId =
+        (
+          await tx.execute<{ id: string }>(sql`
+          insert into identidad.usuario (id, tenant_id, email, nombre, apellidos, password_hash)
+          values (${randomUUIDv7()}, ${TENANT_ID}, 'admin@cmp.local', 'Administrador', 'CMP', ${hashAdmin})
+          on conflict (tenant_id, email) do update
+            set password_hash = excluded.password_hash, estado = 'activo',
+                intentos_fallidos = 0, bloqueado_hasta = null
+          returning id`)
+        ).rows[0]?.id ?? falta();
+      // rol de sistema (tenant_id null), sin sede: todas
+      await tx.execute(sql`
+        insert into identidad.usuario_rol (id, tenant_id, usuario_id, rol_id)
+        select ${randomUUIDv7()}, ${TENANT_ID}, ${usuarioId}, id
+        from identidad.rol where tenant_id is null and codigo = 'administrador'
+        on conflict do nothing`);
+    } else {
+      console.log('SEMILLA_ADMIN_CONTRASENA no definida: se omite el usuario admin@cmp.local');
     }
 
     return (

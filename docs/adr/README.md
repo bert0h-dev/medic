@@ -14,6 +14,7 @@ Cada ADR documenta **una** decisión: el contexto, lo que se decidió, las alter
 | [008](ADR-008-formularios-clinicos.md) | Formularios clínicos con JSON Schema versionado | Aceptado | 2026-12-14 |
 | [009](ADR-009-migracion-de-datos.md) | Migración por etapas con área de preparación (staging) | Aceptado | 2026-12-14 |
 | [010](ADR-010-neon-y-upstash.md) | Neon (PostgreSQL) y Upstash (Redis) para desarrollo y pruebas | Aceptado en dev/pruebas · producción pendiente (P-11) | 2026-12-14 |
+| [011](ADR-011-resolucion-de-tenant-y-sesion.md) | Resolución del tenant en el login y de la sesión bajo RLS | Aceptado | 2026-12-17 |
 
 ## Plantilla
 

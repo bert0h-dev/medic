@@ -22,7 +22,9 @@ flowchart LR
 | 2FA | **TOTP obligatorio** para todo el personal (Google Authenticator, Microsoft Authenticator, etc.) + 10 códigos de recuperación de un solo uso (guardados con hash) |
 | Sesión | Token opaco aleatorio de 256 bits en cookie `HttpOnly; Secure; SameSite=Strict; Path=/api`. En la BD y en Redis solo se guarda su **SHA-256** |
 | Expiración | Por inactividad: 15 min en roles clínicos y de caja, 30 min en administración (configurable por rol). Absoluta: 12 h |
-| Bloqueo | 5 intentos fallidos → bloqueo de 15 min, con aumento progresivo; alerta al administrador tras 3 bloqueos en 24 h |
+| Tenant en el login | El cuerpo de `POST /auth/login` lleva `tenant` (slug), `email` y `contrasena` (ADR-011) |
+| Bloqueo | Cada múltiplo de 5 fallos consecutivos bloquea `15 min × 2^(n/5 − 1)` (15, 30, 60 min…) con tope de 24 h; el éxito reinicia el contador. Mientras dure, el login responde 423 sin verificar la contraseña. Pendiente: alerta al administrador tras 3 bloqueos en 24 h |
+| Errores de login | `CREDENCIALES_INVALIDAS` 401 (tenant o correo inexistentes, contraseña mala, usuario `baja` o `bloqueado` por un administrador: misma respuesta y mismo tiempo), `CUENTA_BLOQUEADA` 423, `DEMASIADAS_PETICIONES` 429 con `Retry-After`, `NO_AUTENTICADO` 401 (cookie ausente, inválida o expirada), `CABECERA_REQUERIDA` 403 (falta `X-Requested-With`) |
 | CSRF | `SameSite=Strict` + encabezado `X-Requested-With` obligatorio en peticiones que modifican |
 | Cambio de usuario | En estaciones compartidas (recepción), "cambiar usuario" cierra la sesión anterior sin recargar la aplicación |
 | Recuperación | Enlace de un solo uso (30 min) al correo; exige 2FA para completarse. Si se perdió el 2FA, lo restablece un administrador con registro en bitácora |
@@ -206,7 +208,7 @@ sequenceDiagram
 | Ambientes | Desarrollo y pruebas solo con datos sintéticos; restaurar producción en otro ambiente requiere anonimizar |
 | Dependencias | `pnpm audit`, Dependabot y escaneo de imágenes (Trivy) en CI |
 | Encabezados | CSP estricta, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, sin `X-Powered-By` |
-| Límite de peticiones | Login: 10/min por IP y 5/min por cuenta; API general: 300/min por sesión; webhooks: por proveedor |
+| Límite de peticiones | Login: 10/min por IP y 5/min por cuenta (tenant + correo); API general: 300/min por sesión; webhooks: por proveedor. Contadores en Redis con **ventana fija** de 60 s, evaluados antes de verificar la contraseña. Si Redis falla, el login falla cerrado |
 
 ## 9. Checklist de seguridad antes de producción
 

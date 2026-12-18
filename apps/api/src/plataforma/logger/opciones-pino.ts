@@ -28,6 +28,7 @@ export const RUTAS_REDACTADAS = [
   ...CLAVES_SENSIBLES.flatMap((c) => [c, `*.${c}`, `*.*.${c}`]),
   'req.headers.authorization',
   'req.headers.cookie',
+  'res.headers["set-cookie"]', // el token de sesión viaja en Set-Cookie
 ];
 
 /** JSON a stdout; cada línea lleva el traceId del contexto si hay uno activo. */
