@@ -5,6 +5,7 @@ import { type Config } from './plataforma/config/config.js';
 import { ConfiguracionModule } from './plataforma/config/configuracion.module.js';
 import { ConexionesModule } from './plataforma/conexiones/conexiones.module.js';
 import { ContextoModule } from './plataforma/contexto/contexto.module.js';
+import { LoggerModule } from './plataforma/logger/logger.module.js';
 import { SaludModule } from './plataforma/salud/salud.module.js';
 
 /** Módulo raíz del proceso `api` (HTTP). Los módulos de dominio se agregan aquí. */
@@ -15,6 +16,7 @@ export class AppModule {
       module: AppModule,
       imports: [
         ConfiguracionModule.con(config),
+        LoggerModule.con(config),
         ConexionesModule,
         ContextoModule.http,
         BdModule,

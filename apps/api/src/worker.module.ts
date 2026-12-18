@@ -5,6 +5,7 @@ import { type Config } from './plataforma/config/config.js';
 import { ConfiguracionModule } from './plataforma/config/configuracion.module.js';
 import { ConexionesModule } from './plataforma/conexiones/conexiones.module.js';
 import { ContextoModule } from './plataforma/contexto/contexto.module.js';
+import { LoggerModule } from './plataforma/logger/logger.module.js';
 import { Latido } from './plataforma/proceso/latido.js';
 
 /** Módulo raíz del proceso `worker`: outbox, colas y tareas programadas (sin HTTP). */
@@ -13,7 +14,13 @@ export class WorkerModule {
   static con(config: Config): DynamicModule {
     return {
       module: WorkerModule,
-      imports: [ConfiguracionModule.con(config), ConexionesModule, ContextoModule.worker, BdModule],
+      imports: [
+        ConfiguracionModule.con(config),
+        LoggerModule.con(config),
+        ConexionesModule,
+        ContextoModule.worker,
+        BdModule,
+      ],
       providers: [Latido],
     };
   }

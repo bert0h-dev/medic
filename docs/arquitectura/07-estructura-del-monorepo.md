@@ -29,8 +29,7 @@ medic/
 │   │   │       ├── notificaciones/
 │   │   │       └── reportes/
 │   │   ├── db/
-│   │   │   ├── esquema/              # tablas Drizzle por módulo (un archivo por esquema)
-│   │   │   ├── migraciones/          # SQL generado + SQL manual (RLS, triggers, EXCLUDE)
+│   │   │   ├── migraciones/          # SQL generado + SQL manual (RLS, triggers, EXCLUDE); migrar.ts
 │   │   │   └── semillas/             # catálogos globales, permisos, roles, plantillas
 │   │   ├── plantillas-pdf/           # HTML/CSS de receta, ticket, corte, CFDI (es/en)
 │   │   └── test/                     # integración (Testcontainers) y utilidades
@@ -56,6 +55,8 @@ medic/
 ├── package.json  pnpm-workspace.yaml  turbo.json  tsconfig.base.json
 └── CLAUDE.md                         # guía para asistentes de IA del proyecto
 ```
+
+Esquema Drizzle: las declaraciones de esquemas y las tablas de plataforma viven en `apps/api/src/plataforma/bd/esquema/`; cada módulo declara sus tablas en `src/modulos/<m>/infra/` y se agregan al `schema` de `drizzle.config.ts`. `apps/api/db/` solo tiene `migraciones/` y `migrar.ts`.
 
 ## 2. Estructura interna de un módulo del backend
 

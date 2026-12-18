@@ -22,6 +22,20 @@
       "when": 1797326205256,
       "tag": "0002_permisos",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797556915005,
+      "tag": "0003_folios",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797556915358,
+      "tag": "0004_folios_rls",
+      "breakpoints": true
     }
   ]
 }

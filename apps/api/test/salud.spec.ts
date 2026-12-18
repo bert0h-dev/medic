@@ -7,6 +7,7 @@ import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fa
 import { Test } from '@nestjs/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { ContextoModule } from '../src/plataforma/contexto/contexto.module.js';
 import { configurarAppHttp } from '../src/plataforma/http/configurar-app.js';
 import { SaludController } from '../src/plataforma/salud/salud.controller.js';
 import {
@@ -19,6 +20,7 @@ let app: NestFastifyApplication | undefined;
 
 async function crearApp(verificadores: VerificadorSalud[]): Promise<NestFastifyApplication> {
   @Module({
+    imports: [ContextoModule.http],
     controllers: [SaludController],
     providers: [SaludService, { provide: VERIFICADORES_SALUD, useValue: verificadores }],
   })

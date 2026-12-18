@@ -1,0 +1,96 @@
+{
+  "id": "98cbb86e-a9ac-451a-8e44-f318fe9588b0",
+  "prevId": "e6db8a30-6105-431c-81bc-497501d309ea",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "plataforma.folio_secuencia": {
+      "name": "folio_secuencia",
+      "schema": "plataforma",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sede_id": {
+          "name": "sede_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tipo": {
+          "name": "tipo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "anio": {
+          "name": "anio",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ultimo": {
+          "name": "ultimo",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "folio_secuencia_tenant_id_sede_id_tipo_anio_unique": {
+          "name": "folio_secuencia_tenant_id_sede_id_tipo_anio_unique",
+          "nullsNotDistinct": true,
+          "columns": [
+            "tenant_id",
+            "sede_id",
+            "tipo",
+            "anio"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {
+    "agenda": "agenda",
+    "auditoria": "auditoria",
+    "caja": "caja",
+    "catalogos": "catalogos",
+    "expediente": "expediente",
+    "facturacion": "facturacion",
+    "firma": "firma",
+    "identidad": "identidad",
+    "medicos": "medicos",
+    "notificaciones": "notificaciones",
+    "organizacion": "organizacion",
+    "pacientes": "pacientes",
+    "plataforma": "plataforma",
+    "reportes": "reportes",
+    "staging": "staging"
+  },
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

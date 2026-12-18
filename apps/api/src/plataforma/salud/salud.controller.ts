@@ -1,4 +1,5 @@
-import { Controller, Get, HttpException, HttpStatus } from '@nestjs/common';
+import { Controller, Get, HttpStatus, Res } from '@nestjs/common';
+import { type FastifyReply } from 'fastify';
 
 import { type ResultadoListo, SaludService } from './salud.service.js';
 
@@ -18,10 +19,10 @@ export class SaludController {
 
   /** Readiness: BD, Redis y S3 responden. 503 si alguna falla. */
   @Get('listo')
-  async listo(): Promise<ResultadoListo> {
+  async listo(@Res({ passthrough: true }) res: FastifyReply): Promise<ResultadoListo> {
     const resultado = await this.salud.listo();
     if (resultado.estado !== 'listo') {
-      throw new HttpException(resultado, HttpStatus.SERVICE_UNAVAILABLE);
+      void res.status(HttpStatus.SERVICE_UNAVAILABLE);
     }
     return resultado;
   }

@@ -97,7 +97,3 @@ export function cargarConfigOSalir(): Config {
     throw error;
   }
 }
-
-/** Niveles que recibe el logger de Nest: el elegido y todos los más severos. */
-export const nivelesDeLog = (nivel: NivelLog): NivelLog[] =>
-  NIVELES_LOG.slice(0, NIVELES_LOG.indexOf(nivel) + 1);

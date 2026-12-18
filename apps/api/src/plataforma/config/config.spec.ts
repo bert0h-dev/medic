@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { cargarConfig, ErrorConfiguracion, nivelesDeLog } from './config.js';
+import { cargarConfig, ErrorConfiguracion } from './config.js';
 
 const minimo = {
   DATABASE_URL: 'postgresql://u:p@ep-x-pooler.neon.tech/neondb?sslmode=verify-full',
@@ -42,12 +42,5 @@ describe('cargarConfig', () => {
 
   it('no incluye secretos en el mensaje de error', () => {
     expect(() => cargarConfig({ ...minimo, PORT: 'x' })).not.toThrow(/minio-secreto/);
-  });
-});
-
-describe('nivelesDeLog', () => {
-  it('incluye el nivel elegido y los más severos', () => {
-    expect(nivelesDeLog('warn')).toEqual(['error', 'warn']);
-    expect(nivelesDeLog('verbose')).toHaveLength(5);
   });
 });

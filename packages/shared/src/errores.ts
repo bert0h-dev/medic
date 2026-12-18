@@ -1,0 +1,24 @@
+/** Códigos de error estables (RFC 9457, doc 05 §3). Los módulos de negocio agregan los suyos. */
+export const CODIGOS_ERROR = {
+  VALIDACION: 'VALIDACION',
+  NO_AUTENTICADO: 'NO_AUTENTICADO',
+  ACCESO_DENEGADO: 'ACCESO_DENEGADO',
+  NO_ENCONTRADO: 'NO_ENCONTRADO',
+  CONFLICTO: 'CONFLICTO',
+  REGLA_DE_NEGOCIO: 'REGLA_DE_NEGOCIO',
+  DEMASIADAS_PETICIONES: 'DEMASIADAS_PETICIONES',
+  ERROR_INTERNO: 'ERROR_INTERNO',
+} as const;
+export type CodigoErrorGenerico = keyof typeof CODIGOS_ERROR;
+
+/** Status HTTP de cada código genérico. */
+export const STATUS_DE_CODIGO: Record<CodigoErrorGenerico, number> = {
+  VALIDACION: 400,
+  NO_AUTENTICADO: 401,
+  ACCESO_DENEGADO: 403,
+  NO_ENCONTRADO: 404,
+  CONFLICTO: 409,
+  REGLA_DE_NEGOCIO: 422,
+  DEMASIADAS_PETICIONES: 429,
+  ERROR_INTERNO: 500,
+};

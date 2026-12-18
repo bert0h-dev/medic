@@ -4,13 +4,15 @@
  * Desarrollo: pnpm --filter @medic/api dev:worker · Producción: node dist/main.worker.js
  */
 import { NestFactory } from '@nestjs/core';
+import { Logger } from 'nestjs-pino';
 
-import { cargarConfigOSalir, nivelesDeLog } from './plataforma/config/config.js';
+import { cargarConfigOSalir } from './plataforma/config/config.js';
 import { WorkerModule } from './worker.module.js';
 
 const config = cargarConfigOSalir();
 
 const app = await NestFactory.createApplicationContext(WorkerModule.con(config), {
-  logger: nivelesDeLog(config.logNivel),
+  bufferLogs: true,
 });
+app.useLogger(app.get(Logger));
 app.enableShutdownHooks();
