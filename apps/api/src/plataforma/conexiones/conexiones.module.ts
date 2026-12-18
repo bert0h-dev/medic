@@ -1,7 +1,7 @@
 /**
  * Clientes de infraestructura compartidos por todo el backend: PostgreSQL, Redis y S3.
  * Se crean una vez por proceso y se cierran al apagar.
- * El acceso a la BD con contexto de tenant (ADR-002) se construye sobre POOL_BD en la tarea 1.5.
+ * El acceso a la BD con contexto de tenant (ADR-002) está en `plataforma/bd` y se construye sobre POOL_BD.
  */
 import { S3Client } from '@aws-sdk/client-s3';
 import {

@@ -11,7 +11,7 @@ CMP es hoy el único cliente, pero contempla vender el sistema como SaaS a otras
 ## Decisión
 
 1. **Esquema compartido**: una sola base de datos; cada tabla de negocio tiene `tenant_id uuid not null`.
-2. **Row-Level Security** habilitado y **forzado** en todas esas tablas, con la política `tenant_id = current_setting('app.tenant_id', true)::uuid` en `USING` y `WITH CHECK`.
+2. **Row-Level Security** habilitado y **forzado** en todas esas tablas, con la política `tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid` en `USING` y `WITH CHECK`. El `nullif` es necesario: en conexiones reutilizadas el parámetro queda en `''` tras una transacción y `''::uuid` falla en lugar de devolver 0 filas.
 3. La aplicación se conecta con `medic_app` (`NOBYPASSRLS`, no es dueño de las tablas). Las migraciones usan `medic_owner`.
 4. Cada petición/job abre una transacción y fija `set_config('app.tenant_id', $1, true)` (local a la transacción, seguro con *pooling*).
 5. El `tenant_id` se toma de la **sesión** del usuario (nunca de un parámetro del cliente).

@@ -78,11 +78,11 @@ ALTER TABLE pacientes.paciente ENABLE ROW LEVEL SECURITY;
 ALTER TABLE pacientes.paciente FORCE  ROW LEVEL SECURITY;
 
 CREATE POLICY tenant_isolation ON pacientes.paciente
-  USING      (tenant_id = current_setting('app.tenant_id', true)::uuid)
-  WITH CHECK (tenant_id = current_setting('app.tenant_id', true)::uuid);
+  USING      (tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid)
+  WITH CHECK (tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid);
 ```
 
-- Cada petición/job abre una transacción y ejecuta `SELECT set_config('app.tenant_id', $1, true)` (local a la transacción). Sin ese valor, `current_setting(..., true)` devuelve `NULL` y **no se ve ninguna fila**: falla de forma segura.
+- Cada petición/job abre una transacción y ejecuta `SELECT set_config('app.tenant_id', $1, true)` (local a la transacción). Sin ese valor, `current_setting(..., true)` devuelve `NULL` y **no se ve ninguna fila**: falla de forma segura. El `nullif` cubre las conexiones reutilizadas, donde el parámetro queda en `''` tras una transacción y `''::uuid` fallaría.
 - Una migración de verificación en CI falla si existe una tabla con columna `tenant_id` sin RLS habilitado y forzado.
 - La operación de plataforma entre tenants (fase SaaS) usará un rol separado `medic_platform` con `BYPASSRLS`, nunca la aplicación normal.
 

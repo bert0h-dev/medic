@@ -11,5 +11,11 @@
     "declaration": false,
     "declarationMap": false
   },
-  "include": ["src", "test", "vitest.config.ts", "drizzle.config.ts"]
+  "include": [
+    "src",
+    "test",
+    "vitest.config.ts",
+    "vitest.integracion.config.ts",
+    "drizzle.config.ts"
+  ]
 }
