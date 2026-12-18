@@ -18,7 +18,8 @@
     "dosFactor": "Verificación en dos pasos",
     "sede": "Elegir sede",
     "inicio": "Inicio",
-    "noEncontrada": "Página no encontrada"
+    "noEncontrada": "Página no encontrada",
+    "contrasena": "Cambiar contraseña"
   },
   "entrar": {
     "titulo": "Entrar",
@@ -89,7 +90,10 @@
       "oscuro": "Oscuro",
       "sistema": "Sistema"
     },
-    "idiomas": { "es": "Español", "en": "English" },
+    "idiomas": {
+      "es": "Español",
+      "en": "English"
+    },
     "sinSede": "Sin sede",
     "saltar": "Saltar al contenido"
   },
@@ -117,17 +121,26 @@
       "nombre": "Expediente",
       "descripcion": "Consultas, notas y recetas de cada paciente."
     },
-    "caja": { "nombre": "Caja", "descripcion": "Cobros, pagos y corte del día." },
+    "caja": {
+      "nombre": "Caja",
+      "descripcion": "Cobros, pagos y corte del día."
+    },
     "facturacion": {
       "nombre": "Facturación",
       "descripcion": "Facturas electrónicas de los servicios cobrados."
     },
-    "reportes": { "nombre": "Reportes", "descripcion": "Indicadores de operación y de ingresos." },
+    "reportes": {
+      "nombre": "Reportes",
+      "descripcion": "Indicadores de operación y de ingresos."
+    },
     "administracion": {
       "nombre": "Administración",
       "descripcion": "Sedes, usuarios, roles y catálogo de servicios."
     },
-    "auditoria": { "nombre": "Auditoría", "descripcion": "Registro de quién hizo qué y cuándo." }
+    "auditoria": {
+      "nombre": "Auditoría",
+      "descripcion": "Registro de quién hizo qué y cuándo."
+    }
   },
   "marcador": {
     "titulo": "Este módulo llega pronto",
@@ -146,5 +159,268 @@
     "titulo": "No encontramos esta página",
     "texto": "La dirección no existe o ya no está disponible.",
     "volver": "Volver al inicio"
+  },
+  "contrasena": {
+    "titulo": "Elige tu contraseña",
+    "texto": "Entraste con una contraseña temporal. Para continuar, crea una contraseña propia.",
+    "temporal": "Contraseña temporal",
+    "actual": "Contraseña actual",
+    "nueva": "Contraseña nueva",
+    "confirmacion": "Confirma la contraseña nueva",
+    "politica": "Mínimo {{minimo}} caracteres. Distinta de la actual, sin tu correo ni tu nombre y que no sea una contraseña común.",
+    "boton": "Cambiar contraseña",
+    "cambiar": "Cambiar contraseña",
+    "exito": "Tu contraseña se cambió. Las demás sesiones abiertas con tu cuenta se cerraron.",
+    "errorLongitud": "La contraseña nueva debe tener al menos {{minimo}} caracteres.",
+    "errorConfirmacion": "La confirmación no coincide con la contraseña nueva."
+  },
+  "admin": {
+    "navAria": "Secciones de administración",
+    "nav": {
+      "usuarios": "Usuarios",
+      "roles": "Roles",
+      "sedes": "Sedes",
+      "servicios": "Servicios",
+      "precios": "Precios",
+      "impuestos": "Impuestos"
+    },
+    "comun": {
+      "cerrar": "Cerrar",
+      "cancelar": "Cancelar",
+      "guardar": "Guardar",
+      "guardado": "Cambios guardados.",
+      "editar": "Editar",
+      "nombre": "Nombre",
+      "codigo": "Código",
+      "estado": "Estado",
+      "tipo": "Tipo",
+      "acciones": "Acciones",
+      "activo": "Activo",
+      "inactivo": "Inactivo",
+      "activar": "Activar",
+      "desactivar": "Desactivar",
+      "campoInvalido": "Revisa este campo.",
+      "todasLasSedes": "Todas las sedes",
+      "cargarMas": "Cargar más",
+      "si": "Sí",
+      "no": "No",
+      "desde": "Desde"
+    },
+    "temporal": {
+      "titulo": "Contraseña temporal",
+      "avisoTitulo": "Esta es la única vez que la verás",
+      "aviso": "No se volverá a mostrar. Cópiala y entrégala ahora; si la pierdes, tendrás que restablecerla.",
+      "para": "Para {{nombre}} ({{correo}}). Deberá cambiarla en su primer ingreso.",
+      "etiqueta": "Contraseña temporal",
+      "entrega": "Entrégala en persona o por un canal propio de la clínica, nunca por correo ni WhatsApp automáticos.",
+      "yaEntregue": "Ya la entregué"
+    },
+    "usuarios": {
+      "descripcion": "Quién entra al sistema, con qué rol y en qué sede.",
+      "buscar": "Buscar por nombre o correo",
+      "todosLosEstados": "Todos los estados",
+      "estados": {
+        "activo": "Activo",
+        "bloqueado": "Bloqueado",
+        "baja": "Baja"
+      },
+      "usuario": "Usuario",
+      "roles": "Roles",
+      "rol": "Rol",
+      "sede": "Sede",
+      "dosFactor": "Verificación en dos pasos",
+      "dosFactorActivo": "Activa",
+      "dosFactorPendiente": "Sin activar",
+      "ultimoAcceso": "Último acceso",
+      "nunca": "Nunca",
+      "vacio": "Aún no hay usuarios. Agrega el primero.",
+      "sinResultados": "Ningún usuario coincide con la búsqueda.",
+      "sinRoles": "Sin roles",
+      "nuevo": "Nuevo usuario",
+      "crear": "Crear usuario",
+      "nombre": "Nombre",
+      "apellidos": "Apellidos",
+      "correo": "Correo electrónico",
+      "idioma": "Idioma",
+      "elegirRol": "Elige un rol",
+      "agregarRol": "Agregar rol",
+      "quitarRol": "Quitar rol",
+      "temporalNota": "Al crear el usuario se genera una contraseña temporal que verás una sola vez.",
+      "volver": "Volver a usuarios",
+      "esUsted": "Es usted",
+      "propioAviso": "Esta es tu cuenta: por seguridad no puedes cambiar tus roles ni bloquearte. Pide a otro administrador que lo haga.",
+      "datos": "Datos",
+      "rolesNota": "Reemplaza todas las asignaciones actuales. Los cambios aplican de inmediato.",
+      "guardarRoles": "Guardar roles",
+      "acciones": "Acciones de cuenta",
+      "accionesPropio": "Estas acciones no están disponibles sobre tu propia cuenta. Para cambiar tu contraseña usa el menú de usuario.",
+      "bloquear": "Bloquear",
+      "bloquearTitulo": "Bloquear usuario",
+      "bloquearTexto": "{{nombre}} no podrá entrar y se cerrarán todas sus sesiones abiertas ahora mismo. Podrás desbloquearlo después.",
+      "desbloquear": "Desbloquear",
+      "desbloquearTitulo": "Desbloquear usuario",
+      "desbloquearTexto": "{{nombre}} podrá volver a entrar con su contraseña.",
+      "restablecerContrasena": "Restablecer contraseña",
+      "restablecerContrasenaTitulo": "Restablecer contraseña",
+      "restablecerContrasenaTexto": "Se genera una contraseña temporal para {{nombre}}, que deberá cambiarla al entrar. Se cerrarán todas sus sesiones abiertas.",
+      "restablecer2fa": "Restablecer verificación en dos pasos",
+      "restablecer2faTitulo": "Restablecer verificación en dos pasos",
+      "restablecer2faTexto": "Se borra la verificación en dos pasos de {{nombre}} y sus códigos de recuperación. Se cerrarán todas sus sesiones y al entrar tendrá que configurarla de nuevo."
+    },
+    "roles": {
+      "descripcion": "Qué puede hacer cada rol. Los roles de sistema no se modifican.",
+      "nuevo": "Nuevo rol",
+      "vacio": "Aún no hay roles.",
+      "sistema": "Sistema",
+      "sistemaAviso": "Rol de sistema: solo lectura.",
+      "codigo": "Código",
+      "codigoAyuda": "Minúsculas, números y guion bajo. No se puede cambiar después.",
+      "codigoFijo": "El código no se puede cambiar.",
+      "descuento": "Descuento máximo (%)",
+      "inactividad": "Inactividad (min)",
+      "permisos": "Permisos",
+      "todoElModulo": "Seleccionar todo el módulo",
+      "modulos": {
+        "identidad": "Usuarios y roles",
+        "organizacion": "Organización",
+        "catalogos": "Catálogos",
+        "pacientes": "Pacientes",
+        "medicos": "Médicos",
+        "agenda": "Agenda",
+        "expediente": "Expediente",
+        "caja": "Caja",
+        "facturacion": "Facturación",
+        "notificaciones": "Notificaciones",
+        "reportes": "Reportes",
+        "auditoria": "Auditoría"
+      }
+    },
+    "sedes": {
+      "descripcion": "Sedes del centro, con sus áreas y consultorios.",
+      "nueva": "Nueva sede",
+      "editar": "Editar sede",
+      "vacio": "Aún no hay sedes. Agrega la primera.",
+      "volver": "Volver a sedes",
+      "zona": "Zona horaria",
+      "moneda": "Moneda base",
+      "desactivarTitulo": "Desactivar sede",
+      "desactivarTexto": "{{nombre}} dejará de estar disponible para trabajar. No se borra nada y puedes activarla de nuevo.",
+      "activarTitulo": "Activar sede",
+      "activarTexto": "{{nombre}} volverá a estar disponible.",
+      "areas": "Áreas",
+      "nuevaArea": "Nueva área",
+      "editarArea": "Editar área",
+      "areasVacio": "Aún no hay áreas en esta sede. Agrega la primera.",
+      "recursos": "Consultorios y recursos",
+      "nuevoRecurso": "Nuevo recurso",
+      "editarRecurso": "Editar recurso",
+      "recursosVacio": "Aún no hay consultorios ni recursos en esta sede. Agrega el primero.",
+      "recursoSinAreas": "Crea primero un área para poder agregar recursos.",
+      "area": "Área",
+      "tiposArea": {
+        "consulta": "Consulta",
+        "laboratorio": "Laboratorio",
+        "imagen": "Imagen",
+        "farmacia": "Farmacia",
+        "administracion": "Administración"
+      },
+      "tiposRecurso": {
+        "consultorio": "Consultorio",
+        "equipo": "Equipo",
+        "sala": "Sala"
+      }
+    },
+    "servicios": {
+      "descripcion": "Catálogo de servicios y sus datos fiscales.",
+      "nuevo": "Nuevo servicio",
+      "editar": "Editar servicio",
+      "todos": "Todos",
+      "soloActivos": "Solo activos",
+      "soloInactivos": "Solo inactivos",
+      "vacio": "Aún no hay servicios. Agrega el primero.",
+      "sinResultados": "No hay servicios con ese estado.",
+      "nombreEs": "Nombre (español)",
+      "nombreEn": "Nombre (inglés)",
+      "especialidad": "Especialidad",
+      "sinEspecialidad": "Sin especialidad",
+      "areaTipo": "Tipo de área",
+      "sinArea": "Sin área",
+      "duracion": "Duración (min)",
+      "agendable": "Se puede agendar",
+      "fiscal": "Datos fiscales",
+      "claveProdServ": "Clave de producto o servicio (SAT)",
+      "claveUnidad": "Clave de unidad (SAT)",
+      "objetoImpuesto": "Objeto de impuesto",
+      "categoriaFiscal": "Categoría fiscal",
+      "emisor": "Emisor por defecto",
+      "emisores": {
+        "centro": "El centro",
+        "medico": "El médico"
+      },
+      "tipos": {
+        "consulta": "Consulta",
+        "procedimiento": "Procedimiento",
+        "estudio_lab": "Estudio de laboratorio",
+        "estudio_imagen": "Estudio de imagen",
+        "paquete": "Paquete",
+        "cargo_no_show": "Cargo por inasistencia",
+        "otro": "Otro"
+      },
+      "especialidades": "Especialidades",
+      "nuevaEspecialidad": "Nueva especialidad",
+      "editarEspecialidad": "Editar especialidad",
+      "especialidadesVacio": "Aún no hay especialidades. Agrega la primera.",
+      "confidencial": "Confidencial por defecto",
+      "confidencialAyuda": "Sus notas se ocultan al personal sin acceso clínico."
+    },
+    "categorias": {
+      "servicio_medico": "Servicio médico",
+      "insumo": "Insumo",
+      "medicamento": "Medicamento",
+      "otro": "Otro"
+    },
+    "precios": {
+      "descripcion": "Precios por lista, con vigencia. Un cambio de precio conserva el historial.",
+      "lista": "Lista de precios",
+      "nuevaLista": "Nueva lista",
+      "editarLista": "Editar lista",
+      "predeterminada": "Predeterminada",
+      "marcarPredeterminada": "Marcar como predeterminada",
+      "listasVacio": "Aún no hay listas de precios. Crea la primera.",
+      "nuevo": "Nuevo precio",
+      "vacio": "Esta lista aún no tiene precios. Agrega el primero.",
+      "servicio": "Servicio",
+      "elegirServicio": "Elige un servicio",
+      "aplicaA": "Aplica a",
+      "general": "General",
+      "medicoEspecifico": "Médico específico",
+      "monto": "Monto ({{moneda}})",
+      "montoColumna": "Monto",
+      "montoNuevo": "Monto nuevo ({{moneda}})",
+      "hastaOpcional": "Hasta (opcional)",
+      "vigencia": "Vigencia",
+      "vigente": "Vigente",
+      "cambiar": "Cambiar precio",
+      "cambiarActual": "{{servicio}} cuesta hoy {{monto}}.",
+      "cambiarExplicacion": "El precio actual se cierra el día anterior a la fecha que elijas y el nuevo empieza ese día. El historial se conserva.",
+      "empiezaEl": "Empieza el",
+      "cerrarVigencia": "Cerrar vigencia",
+      "cerrarTexto": "El precio de {{servicio}} dejará de estar vigente después del día que elijas.",
+      "ultimoDia": "Último día vigente"
+    },
+    "impuestos": {
+      "descripcion": "Tasas de IVA por categoría fiscal y sede, con vigencia.",
+      "nueva": "Nueva tasa",
+      "vacio": "Aún no hay tasas de impuesto. Agrega la primera.",
+      "categoria": "Categoría fiscal",
+      "factor": "Tipo de factor",
+      "factores": {
+        "Tasa": "Tasa",
+        "Exento": "Exento"
+      },
+      "porcentaje": "Tasa (%)",
+      "tasa": "Tasa",
+      "cerrarTexto": "La tasa de {{categoria}} dejará de estar vigente después del día que elijas."
+    }
   }
 }

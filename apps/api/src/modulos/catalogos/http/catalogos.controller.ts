@@ -1,6 +1,6 @@
 import { Controller, Get, Query } from '@nestjs/common';
 import { aCadena, fechaLocal, ZONA_SEDE_PREDETERMINADA } from '@medic/shared';
-import { asc, eq } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import { ClsService } from 'nestjs-cls';
 import { z } from 'zod';
 
@@ -9,7 +9,6 @@ import { type ContextoPeticion } from '../../../plataforma/contexto/contexto.mod
 import { RequierePermiso } from '../../identidad/index.js';
 import { sede } from '../../organizacion/index.js';
 import { CatalogosService } from '../aplicacion/catalogos.service.js';
-import { listaPrecio, servicio } from '../infra/tablas.js';
 
 const esquemaPrecio = z.object({
   servicioId: z.uuid(),
@@ -26,45 +25,6 @@ export class CatalogosController {
     private readonly servicio: CatalogosService,
     private readonly cls: ClsService<ContextoPeticion>,
   ) {}
-
-  @Get('servicios')
-  @RequierePermiso('catalogos.servicio.leer')
-  servicios() {
-    return this.bd.conTransaccion((tx) =>
-      tx
-        .select({
-          id: servicio.id,
-          codigo: servicio.codigo,
-          nombreEs: servicio.nombreEs,
-          nombreEn: servicio.nombreEn,
-          tipo: servicio.tipo,
-          agendable: servicio.agendable,
-          duracionMin: servicio.duracionMin,
-          categoriaFiscal: servicio.categoriaFiscal,
-          activo: servicio.activo,
-        })
-        .from(servicio)
-        .orderBy(asc(servicio.codigo)),
-    );
-  }
-
-  @Get('listas-precio')
-  @RequierePermiso('catalogos.precio.leer')
-  listasPrecio() {
-    return this.bd.conTransaccion((tx) =>
-      tx
-        .select({
-          id: listaPrecio.id,
-          codigo: listaPrecio.codigo,
-          nombre: listaPrecio.nombre,
-          moneda: listaPrecio.moneda,
-          esDefault: listaPrecio.esDefault,
-          activa: listaPrecio.activa,
-        })
-        .from(listaPrecio)
-        .orderBy(asc(listaPrecio.codigo)),
-    );
-  }
 
   /** Sin precio aplicable devuelve `{ precio: null }`. */
   @Get('precio')

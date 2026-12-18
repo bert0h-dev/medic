@@ -13,12 +13,22 @@ import { useTranslation } from 'react-i18next';
 import { Layout } from '@/componentes/layout';
 import { PantallaCentrada } from '@/componentes/pantalla-auth';
 import { Aviso } from '@/componentes/ui/aviso';
+import { PaginaUsuarioDetalle } from '@/funcionalidades/administracion/usuario-detalle';
+import { AdministracionLayout } from '@/funcionalidades/administracion/layout';
+import { PaginaImpuestos } from '@/funcionalidades/administracion/impuestos';
+import { PaginaPrecios } from '@/funcionalidades/administracion/precios';
+import { PaginaRoles } from '@/funcionalidades/administracion/roles';
+import { PaginaSedeDetalle, PaginaSedes } from '@/funcionalidades/administracion/sedes';
+import { PaginaServicios } from '@/funcionalidades/administracion/servicios';
+import { PaginaUsuarios } from '@/funcionalidades/administracion/usuarios';
+import { PaginaContrasena } from '@/funcionalidades/auth/contrasena';
 import { PaginaDosFactor } from '@/funcionalidades/auth/dos-factor';
 import { PaginaElegirSede } from '@/funcionalidades/auth/elegir-sede';
 import { PaginaEntrar } from '@/funcionalidades/auth/entrar';
 import { PaginaMarcador } from '@/funcionalidades/modulos/marcador';
 import { PaginaPortada } from '@/funcionalidades/portada/portada';
 import { ErrorApi } from '@/lib/api';
+import { type SeccionId, SECCIONES, seccionesPermitidas } from '@/lib/admin-secciones';
 import { MODULOS, modulosPermitidos } from '@/lib/modulos';
 import { consultaYo, type Yo } from '@/lib/sesion';
 import { useTitulo } from '@/lib/usar';
@@ -71,6 +81,18 @@ const entrar = createRoute({
   component: PaginaEntrar,
 });
 
+// Contraseña temporal: la sesión sigue pendiente hasta cambiarla (y hacer el 2FA)
+const contrasena = createRoute({
+  getParentRoute: () => raiz,
+  path: '/entrar/contrasena',
+  beforeLoad: async () => {
+    const s = await estadoSesion(true);
+    if (s.tipo === 'anonima') throw redirect({ to: '/entrar' });
+    if (s.tipo === 'activa') throw redirect({ to: necesitaSede(s.yo) ? '/sede' : '/' });
+  },
+  component: PaginaContrasena,
+});
+
 const dosFactor = createRoute({
   getParentRoute: () => raiz,
   path: '/entrar/2fa',
@@ -112,7 +134,7 @@ const inicio = createRoute({
   component: PaginaPortada,
 });
 
-const rutasModulos = MODULOS.map((m) =>
+const rutasModulos = MODULOS.filter((m) => m.id !== 'administracion').map((m) =>
   createRoute({
     getParentRoute: () => conLayout,
     path: m.ruta,
@@ -124,6 +146,52 @@ const rutasModulos = MODULOS.map((m) =>
     component: () => <PaginaMarcador modulo={m} />,
   }),
 );
+
+// Administración: cada sección exige su permiso (el menú ya oculta las demás)
+const administracion = createRoute({
+  getParentRoute: () => conLayout,
+  path: '/administracion',
+  beforeLoad: async ({ location }) => {
+    const s = await estadoSesion();
+    if (s.tipo !== 'activa') return;
+    const permitidas = seccionesPermitidas(s.yo.permisos);
+    const primera = permitidas[0];
+    if (!primera) throw redirect({ to: '/' });
+    if (location.pathname.replace(/\/$/, '') === '/administracion')
+      throw redirect({ to: primera.ruta });
+  },
+  component: AdministracionLayout,
+});
+
+const seccion = <T extends string>(id: SeccionId, path: T, component: () => React.JSX.Element) =>
+  createRoute({
+    getParentRoute: () => administracion,
+    path,
+    beforeLoad: async () => {
+      const s = await estadoSesion();
+      const def = SECCIONES.find((x) => x.id === id);
+      if (
+        s.tipo === 'activa' &&
+        def &&
+        !seccionesPermitidas(s.yo.permisos).some((x) => x.id === id)
+      )
+        throw redirect({ to: '/administracion' });
+    },
+    component,
+  });
+
+const rutaUsuarios = seccion('usuarios', '/usuarios', PaginaUsuarios);
+const rutaUsuarioDetalle = seccion('usuarios', '/usuarios/$usuarioId', function Pagina() {
+  return <PaginaUsuarioDetalle id={rutaUsuarioDetalle.useParams().usuarioId} />;
+});
+const rutaRoles = seccion('roles', '/roles', PaginaRoles);
+const rutaSedes = seccion('sedes', '/sedes', PaginaSedes);
+const rutaSedeDetalle = seccion('sedes', '/sedes/$sedeId', function Pagina() {
+  return <PaginaSedeDetalle id={rutaSedeDetalle.useParams().sedeId} />;
+});
+const rutaServicios = seccion('servicios', '/servicios', PaginaServicios);
+const rutaPrecios = seccion('precios', '/precios', PaginaPrecios);
+const rutaImpuestos = seccion('impuestos', '/impuestos', PaginaImpuestos);
 
 function NoEncontrada() {
   const { t } = useTranslation();
@@ -164,8 +232,25 @@ function ErrorGeneral({ error, reset }: { error: unknown; reset: () => void }) {
 
 const arbol = raiz.addChildren([
   entrar,
+  contrasena,
   dosFactor,
-  protegida.addChildren([sede, conLayout.addChildren([inicio, ...rutasModulos])]),
+  protegida.addChildren([
+    sede,
+    conLayout.addChildren([
+      inicio,
+      ...rutasModulos,
+      administracion.addChildren([
+        rutaUsuarios,
+        rutaUsuarioDetalle,
+        rutaRoles,
+        rutaSedes,
+        rutaSedeDetalle,
+        rutaServicios,
+        rutaPrecios,
+        rutaImpuestos,
+      ]),
+    ]),
+  ]),
 ]);
 
 export const router = createRouter({ routeTree: arbol, defaultPreload: 'intent' });

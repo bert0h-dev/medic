@@ -32,6 +32,45 @@
 | Webhooks | `POST /webhooks/whatsapp`, `GET /webhooks/whatsapp` (verificación), `POST /webhooks/facturama` |
 | Salud | `GET /salud/vivo`, `GET /salud/listo` |
 
+### 2.1 Administración de sedes y catálogos (3.5)
+
+Toda escritura va en una transacción con su evento de auditoría (`antes`/`despues` solo con lo que cambió). Nada se borra: `activa`/`activo` o cierre de vigencia. Montos como string decimal; fechas de vigencia como día civil `YYYY-MM-DD` (extremos inclusivos). Esquemas Zod en `packages/shared` (`admin-organizacion.ts`, `admin-catalogos.ts`). Las violaciones de unicidad salen como 409 `CONFLICTO`; las de no traslape (EXCLUDE), como 409 `VIGENCIA_TRASLAPADA`; otros 409 específicos: `SEDE_UNICA_ACTIVA`, `MONEDA_CON_PRECIOS`, `VIGENCIA_YA_CERRADA`, `LISTA_DEFAULT_INACTIVA`; referencias inexistentes o de otro tenant, 400 `VALIDACION`.
+
+| Endpoint | Permiso | Notas |
+|----------|---------|-------|
+| `GET/POST /sedes`, `GET/PATCH /sedes/{id}` | `organizacion.sede.administrar` | zona horaria IANA validada; el GET lista también las inactivas |
+| `POST /sedes/{id}/activar`, `/desactivar` | `organizacion.sede.administrar` | no se desactiva la última sede activa (409); invalida los permisos en caché de todo el tenant |
+| `GET/POST /sedes/{sedeId}/areas`, `PATCH .../areas/{id}` | `organizacion.recurso.administrar` | nombre único por sede; las áreas no tienen `activo` |
+| `GET/POST /sedes/{sedeId}/recursos`, `PATCH .../recursos/{id}` | `organizacion.recurso.administrar` | `tipo` consultorio/equipo/sala; el área debe ser de la misma sede; `activo` por PATCH |
+| `GET/POST /catalogos/especialidades`, `PATCH .../{id}` | `catalogos.servicio.leer` / `.administrar` | sin `activo` (la tabla no lo tiene) |
+| `GET /catalogos/servicios[?activo=]`, `POST`, `PATCH .../{id}`, `POST .../{id}/activar\|desactivar` | `catalogos.servicio.leer` / `.administrar` | el código no cambia |
+| `GET/POST /catalogos/listas-precio`, `PATCH .../{id}`, `POST .../{id}/default` | `catalogos.precio.leer` / `.administrar` | no cambia la moneda si ya tiene precios (409); `default` es único por tenant y atómico |
+| `GET /catalogos/precios?listaPrecioId&servicioId&vigentesEn`, `POST` | `catalogos.precio.leer` / `.administrar` | traslape = 409 |
+| `POST /catalogos/precios/{id}/cerrar {hasta}` | `catalogos.precio.administrar` | solo vigencias abiertas; `hasta >= desde` |
+| `POST /catalogos/precios/cambiar {precioId, monto, desde}` | `catalogos.precio.administrar` | cierra el vigente el día anterior a `desde` y crea el nuevo, en una transacción; `desde` debe ser posterior al inicio del vigente |
+| `GET/POST /catalogos/tasas-impuesto`, `POST .../{id}/cerrar {hasta}` | `catalogos.impuesto.administrar` | mismo manejo de traslape y cierre |
+
+`configuracion_sede` (clave/valor libre) no tiene claves definidas todavía: sus endpoints (`GET/PATCH /sedes/{id}/configuracion`) se agregan cuando exista la primera clave.
+
+### 2.2 Administración de usuarios y roles (3.5)
+
+Mismas reglas de escritura que §2.1 (transacción + auditoría; nunca contraseñas, hashes ni secretos en la bitácora). Esquemas Zod en `packages/shared/src/usuarios.ts`. Reglas de seguridad (contraseña temporal, política, anti-escalada): `03-seguridad-y-acceso.md` §2.1.
+
+| Endpoint | Permiso | Notas |
+|----------|---------|-------|
+| `GET /usuarios?q&estado&limite&cursor` | `identidad.usuario.leer` | paginado por cursor (§4, orden de alta); incluye roles (rol + sede, `sedeId: null` = todas), `estado`, `totpActivo`, `ultimoAccesoEn` |
+| `GET /usuarios/{id}` | `identidad.usuario.leer` | |
+| `POST /usuarios` | `identidad.usuario.crear` | `{nombre, apellidos, email, idioma, roles:[{rolId, sedeId\|null}]}` -> 201 con `contrasenaTemporal` (única vez); correo repetido: 409 `USUARIO_EMAIL_DUPLICADO` |
+| `PATCH /usuarios/{id}` | `identidad.usuario.editar` | nombre, apellidos, idioma |
+| `PUT /usuarios/{id}/roles` | `identidad.usuario.editar` | reemplaza las asignaciones; rol o sede inexistentes o de otro tenant: 422; 403 `ESCALADA_DE_PRIVILEGIOS` (solo roles del tenant); 409 `AUTOGESTION_NO_PERMITIDA` (id propio) |
+| `POST /usuarios/{id}/bloquear`, `/desbloquear` | `identidad.usuario.bloquear` | bloquear revoca sesiones; no sobre uno mismo (409) |
+| `POST /usuarios/{id}/restablecer-contrasena` | `identidad.usuario.editar` | devuelve la nueva `contrasenaTemporal` (única vez) |
+| `POST /usuarios/{id}/restablecer-2fa` | `identidad.usuario.editar` | |
+| `POST /auth/contrasena` | sesión (pendiente o completa) | `{actual, nueva}` -> `{pasoPendiente}`; el login añade `pasoPendiente: 'cambiar_contrasena' \| 'configurar_2fa' \| 'verificar_2fa'` |
+| `GET /permisos` | `identidad.rol.leer` | catálogo: módulo, código, descripción |
+| `GET /roles` | `identidad.rol.leer` | sistema + del tenant, con `permisos` y `esSistema` |
+| `POST /roles`, `PATCH /roles/{id}` | `identidad.rol.administrar` | `{codigo, nombre, descuentoMaxPct (string), inactividadMin, permisos[]}`; el código no cambia; los de sistema: 409 `ROL_DE_SISTEMA`; código repetido (también frente a los de sistema): 409 `ROL_CODIGO_DUPLICADO` |
+
 ## 3. Errores (RFC 9457 · problem+json)
 
 ```json

@@ -18,7 +18,8 @@
     "dosFactor": "Two-step verification",
     "sede": "Choose location",
     "inicio": "Home",
-    "noEncontrada": "Page not found"
+    "noEncontrada": "Page not found",
+    "contrasena": "Change password"
   },
   "entrar": {
     "titulo": "Sign in",
@@ -89,7 +90,10 @@
       "oscuro": "Dark",
       "sistema": "System"
     },
-    "idiomas": { "es": "Español", "en": "English" },
+    "idiomas": {
+      "es": "Español",
+      "en": "English"
+    },
     "sinSede": "No location",
     "saltar": "Skip to content"
   },
@@ -109,22 +113,34 @@
       "nombre": "Schedule",
       "descripcion": "Today's appointments and doctor and room availability."
     },
-    "pacientes": { "nombre": "Patients", "descripcion": "Search and contact details of patients." },
+    "pacientes": {
+      "nombre": "Patients",
+      "descripcion": "Search and contact details of patients."
+    },
     "expediente": {
       "nombre": "Medical record",
       "descripcion": "Visits, notes and prescriptions for each patient."
     },
-    "caja": { "nombre": "Cashier", "descripcion": "Charges, payments and the daily close." },
+    "caja": {
+      "nombre": "Cashier",
+      "descripcion": "Charges, payments and the daily close."
+    },
     "facturacion": {
       "nombre": "Invoicing",
       "descripcion": "Electronic invoices for the services charged."
     },
-    "reportes": { "nombre": "Reports", "descripcion": "Operations and revenue indicators." },
+    "reportes": {
+      "nombre": "Reports",
+      "descripcion": "Operations and revenue indicators."
+    },
     "administracion": {
       "nombre": "Administration",
       "descripcion": "Locations, users, roles and the service catalog."
     },
-    "auditoria": { "nombre": "Audit log", "descripcion": "A record of who did what and when." }
+    "auditoria": {
+      "nombre": "Audit log",
+      "descripcion": "A record of who did what and when."
+    }
   },
   "marcador": {
     "titulo": "This module is coming soon",
@@ -143,5 +159,268 @@
     "titulo": "We could not find this page",
     "texto": "The address does not exist or is no longer available.",
     "volver": "Back to home"
+  },
+  "contrasena": {
+    "titulo": "Choose your password",
+    "texto": "You signed in with a temporary password. To continue, create a password of your own.",
+    "temporal": "Temporary password",
+    "actual": "Current password",
+    "nueva": "New password",
+    "confirmacion": "Confirm the new password",
+    "politica": "At least {{minimo}} characters. Different from the current one, without your email or name, and not a common password.",
+    "boton": "Change password",
+    "cambiar": "Change password",
+    "exito": "Your password was changed. Your other open sessions were signed out.",
+    "errorLongitud": "The new password must be at least {{minimo}} characters long.",
+    "errorConfirmacion": "The confirmation does not match the new password."
+  },
+  "admin": {
+    "navAria": "Administration sections",
+    "nav": {
+      "usuarios": "Users",
+      "roles": "Roles",
+      "sedes": "Locations",
+      "servicios": "Services",
+      "precios": "Prices",
+      "impuestos": "Taxes"
+    },
+    "comun": {
+      "cerrar": "Close",
+      "cancelar": "Cancel",
+      "guardar": "Save",
+      "guardado": "Changes saved.",
+      "editar": "Edit",
+      "nombre": "Name",
+      "codigo": "Code",
+      "estado": "Status",
+      "tipo": "Type",
+      "acciones": "Actions",
+      "activo": "Active",
+      "inactivo": "Inactive",
+      "activar": "Activate",
+      "desactivar": "Deactivate",
+      "campoInvalido": "Check this field.",
+      "todasLasSedes": "All locations",
+      "cargarMas": "Load more",
+      "si": "Yes",
+      "no": "No",
+      "desde": "From"
+    },
+    "temporal": {
+      "titulo": "Temporary password",
+      "avisoTitulo": "This is the only time you will see it",
+      "aviso": "It will not be shown again. Copy it and hand it over now; if you lose it, you will have to reset it.",
+      "para": "For {{nombre}} ({{correo}}). They must change it on their first sign-in.",
+      "etiqueta": "Temporary password",
+      "entrega": "Hand it over in person or through the clinic's own channel, never through automatic email or WhatsApp.",
+      "yaEntregue": "I already handed it over"
+    },
+    "usuarios": {
+      "descripcion": "Who signs in to the system, with which role and at which location.",
+      "buscar": "Search by name or email",
+      "todosLosEstados": "All statuses",
+      "estados": {
+        "activo": "Active",
+        "bloqueado": "Blocked",
+        "baja": "Inactive account"
+      },
+      "usuario": "User",
+      "roles": "Roles",
+      "rol": "Role",
+      "sede": "Location",
+      "dosFactor": "Two-step verification",
+      "dosFactorActivo": "On",
+      "dosFactorPendiente": "Not set up",
+      "ultimoAcceso": "Last sign-in",
+      "nunca": "Never",
+      "vacio": "There are no users yet. Add the first one.",
+      "sinResultados": "No user matches the search.",
+      "sinRoles": "No roles",
+      "nuevo": "New user",
+      "crear": "Create user",
+      "nombre": "First name",
+      "apellidos": "Last name",
+      "correo": "Email",
+      "idioma": "Language",
+      "elegirRol": "Choose a role",
+      "agregarRol": "Add role",
+      "quitarRol": "Remove role",
+      "temporalNota": "Creating the user generates a temporary password that you will see only once.",
+      "volver": "Back to users",
+      "esUsted": "This is you",
+      "propioAviso": "This is your account: for security you cannot change your own roles or block yourself. Ask another administrator.",
+      "datos": "Details",
+      "rolesNota": "Replaces all current assignments. Changes apply immediately.",
+      "guardarRoles": "Save roles",
+      "acciones": "Account actions",
+      "accionesPropio": "These actions are not available on your own account. To change your password use the user menu.",
+      "bloquear": "Block",
+      "bloquearTitulo": "Block user",
+      "bloquearTexto": "{{nombre}} will not be able to sign in and all open sessions will be closed right now. You can unblock later.",
+      "desbloquear": "Unblock",
+      "desbloquearTitulo": "Unblock user",
+      "desbloquearTexto": "{{nombre}} will be able to sign in again with their password.",
+      "restablecerContrasena": "Reset password",
+      "restablecerContrasenaTitulo": "Reset password",
+      "restablecerContrasenaTexto": "A temporary password is generated for {{nombre}}, who must change it on sign-in. All their open sessions will be closed.",
+      "restablecer2fa": "Reset two-step verification",
+      "restablecer2faTitulo": "Reset two-step verification",
+      "restablecer2faTexto": "{{nombre}}'s two-step verification and recovery codes are erased. All their sessions will be closed and they must set it up again on sign-in."
+    },
+    "roles": {
+      "descripcion": "What each role can do. System roles cannot be modified.",
+      "nuevo": "New role",
+      "vacio": "There are no roles yet.",
+      "sistema": "System",
+      "sistemaAviso": "System role: read only.",
+      "codigo": "Code",
+      "codigoAyuda": "Lowercase letters, numbers and underscore. It cannot be changed later.",
+      "codigoFijo": "The code cannot be changed.",
+      "descuento": "Maximum discount (%)",
+      "inactividad": "Inactivity (min)",
+      "permisos": "Permissions",
+      "todoElModulo": "Select the whole module",
+      "modulos": {
+        "identidad": "Users and roles",
+        "organizacion": "Organization",
+        "catalogos": "Catalogs",
+        "pacientes": "Patients",
+        "medicos": "Doctors",
+        "agenda": "Schedule",
+        "expediente": "Medical record",
+        "caja": "Cashier",
+        "facturacion": "Invoicing",
+        "notificaciones": "Notifications",
+        "reportes": "Reports",
+        "auditoria": "Audit"
+      }
+    },
+    "sedes": {
+      "descripcion": "The center's locations, with their areas and rooms.",
+      "nueva": "New location",
+      "editar": "Edit location",
+      "vacio": "There are no locations yet. Add the first one.",
+      "volver": "Back to locations",
+      "zona": "Time zone",
+      "moneda": "Base currency",
+      "desactivarTitulo": "Deactivate location",
+      "desactivarTexto": "{{nombre}} will no longer be available to work in. Nothing is deleted and you can activate it again.",
+      "activarTitulo": "Activate location",
+      "activarTexto": "{{nombre}} will be available again.",
+      "areas": "Areas",
+      "nuevaArea": "New area",
+      "editarArea": "Edit area",
+      "areasVacio": "There are no areas in this location yet. Add the first one.",
+      "recursos": "Rooms and resources",
+      "nuevoRecurso": "New resource",
+      "editarRecurso": "Edit resource",
+      "recursosVacio": "There are no rooms or resources in this location yet. Add the first one.",
+      "recursoSinAreas": "Create an area first to be able to add resources.",
+      "area": "Area",
+      "tiposArea": {
+        "consulta": "Consultation",
+        "laboratorio": "Laboratory",
+        "imagen": "Imaging",
+        "farmacia": "Pharmacy",
+        "administracion": "Administration"
+      },
+      "tiposRecurso": {
+        "consultorio": "Consulting room",
+        "equipo": "Equipment",
+        "sala": "Room"
+      }
+    },
+    "servicios": {
+      "descripcion": "Service catalog and its tax data.",
+      "nuevo": "New service",
+      "editar": "Edit service",
+      "todos": "All",
+      "soloActivos": "Active only",
+      "soloInactivos": "Inactive only",
+      "vacio": "There are no services yet. Add the first one.",
+      "sinResultados": "No services with that status.",
+      "nombreEs": "Name (Spanish)",
+      "nombreEn": "Name (English)",
+      "especialidad": "Specialty",
+      "sinEspecialidad": "No specialty",
+      "areaTipo": "Area type",
+      "sinArea": "No area",
+      "duracion": "Duration (min)",
+      "agendable": "Can be scheduled",
+      "fiscal": "Tax data",
+      "claveProdServ": "Product or service key (SAT)",
+      "claveUnidad": "Unit key (SAT)",
+      "objetoImpuesto": "Tax object",
+      "categoriaFiscal": "Tax category",
+      "emisor": "Default issuer",
+      "emisores": {
+        "centro": "The center",
+        "medico": "The doctor"
+      },
+      "tipos": {
+        "consulta": "Consultation",
+        "procedimiento": "Procedure",
+        "estudio_lab": "Lab test",
+        "estudio_imagen": "Imaging study",
+        "paquete": "Package",
+        "cargo_no_show": "No-show fee",
+        "otro": "Other"
+      },
+      "especialidades": "Specialties",
+      "nuevaEspecialidad": "New specialty",
+      "editarEspecialidad": "Edit specialty",
+      "especialidadesVacio": "There are no specialties yet. Add the first one.",
+      "confidencial": "Confidential by default",
+      "confidencialAyuda": "Its notes are hidden from staff without clinical access."
+    },
+    "categorias": {
+      "servicio_medico": "Medical service",
+      "insumo": "Supply",
+      "medicamento": "Medication",
+      "otro": "Other"
+    },
+    "precios": {
+      "descripcion": "Prices by list, with validity dates. Changing a price keeps the history.",
+      "lista": "Price list",
+      "nuevaLista": "New list",
+      "editarLista": "Edit list",
+      "predeterminada": "Default",
+      "marcarPredeterminada": "Make default",
+      "listasVacio": "There are no price lists yet. Create the first one.",
+      "nuevo": "New price",
+      "vacio": "This list has no prices yet. Add the first one.",
+      "servicio": "Service",
+      "elegirServicio": "Choose a service",
+      "aplicaA": "Applies to",
+      "general": "General",
+      "medicoEspecifico": "Specific doctor",
+      "monto": "Amount ({{moneda}})",
+      "montoColumna": "Amount",
+      "montoNuevo": "New amount ({{moneda}})",
+      "hastaOpcional": "Until (optional)",
+      "vigencia": "Validity",
+      "vigente": "Current",
+      "cambiar": "Change price",
+      "cambiarActual": "{{servicio}} costs {{monto}} today.",
+      "cambiarExplicacion": "The current price ends the day before the date you choose and the new one starts that day. The history is kept.",
+      "empiezaEl": "Starts on",
+      "cerrarVigencia": "End validity",
+      "cerrarTexto": "The price of {{servicio}} will stop being valid after the day you choose.",
+      "ultimoDia": "Last valid day"
+    },
+    "impuestos": {
+      "descripcion": "VAT rates by tax category and location, with validity dates.",
+      "nueva": "New rate",
+      "vacio": "There are no tax rates yet. Add the first one.",
+      "categoria": "Tax category",
+      "factor": "Factor type",
+      "factores": {
+        "Tasa": "Rate",
+        "Exento": "Exempt"
+      },
+      "porcentaje": "Rate (%)",
+      "tasa": "Rate",
+      "cerrarTexto": "The {{categoria}} rate will stop being valid after the day you choose."
+    }
   }
 }

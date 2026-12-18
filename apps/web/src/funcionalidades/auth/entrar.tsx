@@ -26,7 +26,8 @@ export function PaginaEntrar() {
     onSuccess: async (r) => {
       qc.removeQueries({ queryKey: ['yo'] });
       qc.removeQueries({ queryKey: ['2fa-configurar'] });
-      await navigate({ to: '/entrar/2fa', search: { paso: r.segundoFactor } });
+      if (r.pasoPendiente === 'cambiar_contrasena') await navigate({ to: '/entrar/contrasena' });
+      else await navigate({ to: '/entrar/2fa', search: { paso: r.segundoFactor } });
     },
   });
 

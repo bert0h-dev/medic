@@ -46,7 +46,7 @@ export async function errorDeRespuesta(res: Response): Promise<ErrorApi> {
 
 export async function api<T>(
   ruta: string,
-  opciones: { metodo?: 'GET' | 'POST'; cuerpo?: unknown } = {},
+  opciones: { metodo?: 'GET' | 'POST' | 'PUT' | 'PATCH'; cuerpo?: unknown } = {},
 ): Promise<T> {
   const { metodo = 'GET', cuerpo } = opciones;
   let res: Response;

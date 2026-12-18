@@ -107,6 +107,7 @@ export const usuario = identidad.table(
     bloqueadoHasta: timestamp('bloqueado_hasta', { withTimezone: true }),
     ultimoAccesoEn: timestamp('ultimo_acceso_en', { withTimezone: true }),
     pinFirmaHash: text('pin_firma_hash'),
+    debeCambiarContrasena: boolean('debe_cambiar_contrasena').notNull().default(false), // contraseña temporal
   },
   (t) => [
     unique().on(t.tenantId, t.email),

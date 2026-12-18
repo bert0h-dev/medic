@@ -23,9 +23,11 @@ export interface Yo {
   permisos: string[];
   descuentoMaxPct: string;
 }
+export type PasoPendiente = 'cambiar_contrasena' | 'configurar_2fa' | 'verificar_2fa';
 export interface RespuestaLogin {
   usuario: Usuario;
   segundoFactor: 'configurar' | 'verificar';
+  pasoPendiente: PasoPendiente;
 }
 export interface RespuestaVerificar {
   usuario: Usuario;
@@ -54,3 +56,8 @@ export const verificar2fa = (codigo: string) =>
 export const cambiarSede = (sedeId: string) =>
   api<Yo>('/auth/sede-activa', { metodo: 'POST', cuerpo: { sedeId } });
 export const salir = () => api<undefined>('/auth/logout', { metodo: 'POST' });
+export const cambiarContrasena = (actual: string, nueva: string) =>
+  api<{ pasoPendiente: PasoPendiente | null }>('/auth/contrasena', {
+    metodo: 'POST',
+    cuerpo: { actual, nueva },
+  });

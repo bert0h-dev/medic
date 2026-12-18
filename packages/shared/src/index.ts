@@ -4,3 +4,6 @@ export * from './dinero.js';
 export * from './fechas.js';
 export * from './permisos.js';
 export * from './catalogos.js';
+export * from './usuarios.js';
+export * from './admin-organizacion.js';
+export * from './admin-catalogos.js';

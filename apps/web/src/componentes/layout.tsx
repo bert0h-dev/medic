@@ -4,6 +4,7 @@ import {
   ChevronDown,
   Globe,
   Home,
+  KeyRound,
   LogOut,
   MapPin,
   Menu as IconoMenu,
@@ -15,6 +16,7 @@ import { Dialog } from 'radix-ui';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { DialogoCambiarContrasena } from '@/funcionalidades/auth/contrasena';
 import i18n from '@/lib/i18n';
 import { modulosPermitidos } from '@/lib/modulos';
 import { cambiarSede, consultaYo, salir } from '@/lib/sesion';
@@ -126,53 +128,70 @@ function MenuUsuario() {
       qc.clear(); // después de salir de las pantallas que leen la sesión
     },
   });
+  const [cambiando, setCambiando] = useState(false);
   const iniciales = `${usuario.nombre.charAt(0)}${usuario.apellidos.charAt(0)}`.toUpperCase();
   return (
-    <Menu>
-      <MenuDisparador asChild>
-        <button
-          type="button"
-          aria-label={t('barra.usuario')}
-          className="flex size-9 items-center justify-center rounded-full bg-acento-suave text-sm font-semibold text-acento-texto transition-colors hover:bg-acento hover:text-sobre-acento"
-        >
-          {iniciales}
-        </button>
-      </MenuDisparador>
-      <MenuContenido className="min-w-60">
-        <div className="px-2.5 py-2">
-          <p className="font-medium">
-            {usuario.nombre} {usuario.apellidos}
-          </p>
-          <p className="truncate text-xs text-secundario">{usuario.email}</p>
-        </div>
-        <MenuSeparador />
-        <MenuEtiqueta className="flex items-center gap-1.5">
-          <Globe className="size-3.5" aria-hidden />
-          {t('barra.idioma')}
-        </MenuEtiqueta>
-        <MenuGrupoRadio
-          value={i18n.language}
-          onValueChange={(l) => {
-            void i18n.changeLanguage(l);
-          }}
-        >
-          {(['es', 'en'] as const).map((l) => (
-            <MenuItemRadio key={l} value={l}>
-              {t(`barra.idiomas.${l}`)}
-            </MenuItemRadio>
-          ))}
-        </MenuGrupoRadio>
-        <MenuSeparador />
-        <MenuItem
-          onSelect={() => {
-            cerrar.mutate();
-          }}
-        >
-          <LogOut className="size-4 text-secundario" aria-hidden />
-          {t('comun.salir')}
-        </MenuItem>
-      </MenuContenido>
-    </Menu>
+    <>
+      <Menu>
+        <MenuDisparador asChild>
+          <button
+            type="button"
+            aria-label={t('barra.usuario')}
+            className="flex size-9 items-center justify-center rounded-full bg-acento-suave text-sm font-semibold text-acento-texto transition-colors hover:bg-acento hover:text-sobre-acento"
+          >
+            {iniciales}
+          </button>
+        </MenuDisparador>
+        <MenuContenido className="min-w-60">
+          <div className="px-2.5 py-2">
+            <p className="font-medium">
+              {usuario.nombre} {usuario.apellidos}
+            </p>
+            <p className="truncate text-xs text-secundario">{usuario.email}</p>
+          </div>
+          <MenuSeparador />
+          <MenuEtiqueta className="flex items-center gap-1.5">
+            <Globe className="size-3.5" aria-hidden />
+            {t('barra.idioma')}
+          </MenuEtiqueta>
+          <MenuGrupoRadio
+            value={i18n.language}
+            onValueChange={(l) => {
+              void i18n.changeLanguage(l);
+            }}
+          >
+            {(['es', 'en'] as const).map((l) => (
+              <MenuItemRadio key={l} value={l}>
+                {t(`barra.idiomas.${l}`)}
+              </MenuItemRadio>
+            ))}
+          </MenuGrupoRadio>
+          <MenuSeparador />
+          <MenuItem
+            onSelect={() => {
+              setCambiando(true);
+            }}
+          >
+            <KeyRound className="size-4 text-secundario" aria-hidden />
+            {t('contrasena.cambiar')}
+          </MenuItem>
+          <MenuItem
+            onSelect={() => {
+              cerrar.mutate();
+            }}
+          >
+            <LogOut className="size-4 text-secundario" aria-hidden />
+            {t('comun.salir')}
+          </MenuItem>
+        </MenuContenido>
+      </Menu>
+      <DialogoCambiarContrasena
+        abierto={cambiando}
+        alCerrar={() => {
+          setCambiando(false);
+        }}
+      />
+    </>
   );
 }
 
