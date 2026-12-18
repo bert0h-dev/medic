@@ -35,6 +35,101 @@ const AREAS = [
   { nombre: 'Farmacia', tipo: 'farmacia' },
 ] as const;
 
+// Catálogos de negocio. PROVISIONAL: montos y tasas son sintéticos y deben validarse con CMP
+// (zona fronteriza: servicios médicos exentos de IVA; insumos y medicamentos al 8 %).
+const ESPECIALIDADES = [
+  { codigo: 'medicina_general', es: 'Medicina general', en: 'General medicine', conf: false },
+  { codigo: 'pediatria', es: 'Pediatría', en: 'Pediatrics', conf: false },
+  { codigo: 'ginecologia', es: 'Ginecología', en: 'Gynecology', conf: false },
+  { codigo: 'psicologia', es: 'Psicología', en: 'Psychology', conf: true },
+] as const;
+// [codigo, es, en, tipo, especialidad, area_tipo, duracion_min, agendable, MXN, USD, MXN en Zona Río]
+const SERVICIOS = [
+  [
+    'consulta_general',
+    'Consulta general',
+    'General consultation',
+    'consulta',
+    'medicina_general',
+    'consulta',
+    30,
+    true,
+    '500.00',
+    '35.00',
+    '550.00',
+  ],
+  [
+    'consulta_especialidad',
+    'Consulta de especialidad',
+    'Specialist consultation',
+    'consulta',
+    null,
+    'consulta',
+    45,
+    true,
+    '800.00',
+    '55.00',
+    null,
+  ],
+  [
+    'cargo_no_show',
+    'Cargo por inasistencia',
+    'No-show fee',
+    'cargo_no_show',
+    null,
+    null,
+    null,
+    false,
+    '250.00',
+    '15.00',
+    null,
+  ],
+  [
+    'sutura_simple',
+    'Sutura simple',
+    'Simple suture',
+    'procedimiento',
+    'medicina_general',
+    'consulta',
+    30,
+    true,
+    '900.00',
+    '60.00',
+    null,
+  ],
+  [
+    'biometria_hematica',
+    'Biometría hemática',
+    'Complete blood count',
+    'estudio_lab',
+    null,
+    'laboratorio',
+    null,
+    false,
+    '220.00',
+    '15.00',
+    null,
+  ],
+  [
+    'ultrasonido_abdominal',
+    'Ultrasonido abdominal',
+    'Abdominal ultrasound',
+    'estudio_imagen',
+    null,
+    'imagen',
+    30,
+    true,
+    '950.00',
+    '65.00',
+    null,
+  ],
+] as const;
+const LISTAS = [
+  { codigo: 'publico_mxn', nombre: 'Público MXN', moneda: 'MXN', esDefault: true },
+  { codigo: 'publico_usd', nombre: 'Público USD', moneda: 'USD', esDefault: false },
+] as const;
+const DESDE = '2026-01-01';
+
 const falta = (): never => {
   throw new Error('insert ... returning no devolvió fila');
 };
@@ -93,6 +188,63 @@ try {
         on conflict (tenant_id, sede_id, clave) do update set valor = excluded.valor`);
     }
 
+    // Catálogos: precios y tasas se insertan solo si no hay ya una vigencia (idempotente y sin chocar con el EXCLUDE).
+    const idDe = async (consulta: ReturnType<typeof sql>) =>
+      (await tx.execute<{ id: string }>(consulta)).rows[0]?.id ?? falta();
+    const especialidadId: Record<string, string> = {};
+    for (const e of ESPECIALIDADES)
+      especialidadId[e.codigo] = await idDe(sql`
+        insert into catalogos.especialidad (id, tenant_id, codigo, nombre_es, nombre_en, confidencial_por_defecto)
+        values (${randomUUIDv7()}, ${TENANT_ID}, ${e.codigo}, ${e.es}, ${e.en}, ${e.conf})
+        on conflict (tenant_id, codigo) do update
+          set nombre_es = excluded.nombre_es, nombre_en = excluded.nombre_en,
+              confidencial_por_defecto = excluded.confidencial_por_defecto
+        returning id`);
+    const listaId: Record<string, string> = {};
+    for (const l of LISTAS)
+      listaId[l.codigo] = await idDe(sql`
+        insert into catalogos.lista_precio (id, tenant_id, codigo, nombre, moneda, es_default)
+        values (${randomUUIDv7()}, ${TENANT_ID}, ${l.codigo}, ${l.nombre}, ${l.moneda}, ${l.esDefault})
+        on conflict (tenant_id, codigo) do update
+          set nombre = excluded.nombre, moneda = excluded.moneda, es_default = excluded.es_default
+        returning id`);
+    const insertarPrecio = (lista: string, servicio: string, sede: string | null, monto: string) =>
+      tx.execute(sql`
+        insert into catalogos.precio (id, tenant_id, lista_precio_id, servicio_id, sede_id, monto, vigente_desde)
+        select ${randomUUIDv7()}, ${TENANT_ID}, ${lista}, ${servicio}, ${sede}, ${monto}, ${DESDE}::date
+        where not exists (
+          select 1 from catalogos.precio
+          where lista_precio_id = ${lista} and servicio_id = ${servicio}
+            and sede_id is not distinct from ${sede}::uuid and medico_id is null)`);
+    const sedeZR = await idDe(sql`select id from organizacion.sede where codigo = 'ZR'`);
+    for (const [codigo, es, en, tipo, esp, area, min, agendable, mxn, usd, zr] of SERVICIOS) {
+      const servicioId = await idDe(sql`
+        insert into catalogos.servicio
+          (id, tenant_id, codigo, nombre_es, nombre_en, tipo, especialidad_id, area_tipo, duracion_min, agendable)
+        values (${randomUUIDv7()}, ${TENANT_ID}, ${codigo}, ${es}, ${en}, ${tipo},
+                ${esp ? especialidadId[esp] : null}, ${area}, ${min}, ${agendable})
+        on conflict (tenant_id, codigo) do update
+          set nombre_es = excluded.nombre_es, nombre_en = excluded.nombre_en, tipo = excluded.tipo,
+              especialidad_id = excluded.especialidad_id, area_tipo = excluded.area_tipo,
+              duracion_min = excluded.duracion_min, agendable = excluded.agendable
+        returning id`);
+      await insertarPrecio(listaId['publico_mxn'] ?? falta(), servicioId, null, mxn);
+      await insertarPrecio(listaId['publico_usd'] ?? falta(), servicioId, null, usd);
+      if (zr) await insertarPrecio(listaId['publico_mxn'] ?? falta(), servicioId, sedeZR, zr);
+    }
+    for (const [categoria, tipoFactor, tasa] of [
+      ['servicio_medico', 'Exento', null],
+      ['insumo', 'Tasa', '0.080000'],
+      ['medicamento', 'Tasa', '0.080000'],
+    ] as const)
+      await tx.execute(sql`
+        insert into catalogos.tasa_impuesto
+          (id, tenant_id, sede_id, categoria_fiscal, impuesto, tipo_factor, tasa, vigente_desde)
+        select ${randomUUIDv7()}, ${TENANT_ID}, null, ${categoria}, 'IVA', ${tipoFactor}, ${tasa}, ${DESDE}::date
+        where not exists (
+          select 1 from catalogos.tasa_impuesto
+          where sede_id is null and categoria_fiscal = ${categoria} and impuesto = 'IVA')`);
+
     if (hashAdmin) {
       const usuarioId =
         (
@@ -120,7 +272,10 @@ try {
                (select count(*) from organizacion.sede)::int as sede,
                (select count(*) from organizacion.area)::int as area,
                (select count(*) from organizacion.recurso)::int as recurso,
-               (select count(*) from organizacion.configuracion_sede)::int as configuracion_sede`)
+               (select count(*) from organizacion.configuracion_sede)::int as configuracion_sede,
+               (select count(*) from catalogos.servicio)::int as servicio,
+               (select count(*) from catalogos.precio)::int as precio,
+               (select count(*) from catalogos.tasa_impuesto)::int as tasa_impuesto`)
     ).rows[0];
   });
   console.log('Semilla CMP aplicada:', resumen);
