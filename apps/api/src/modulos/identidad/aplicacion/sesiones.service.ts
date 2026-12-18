@@ -25,6 +25,8 @@ export interface DatosSesion {
   inactividadMin: number;
   /** true hasta completar el 2FA: solo sirve para las rutas del propio 2FA y el logout. */
   segundoFactorPendiente: boolean;
+  /** Sede con la que trabaja; null hasta elegirla (o fijarse sola si solo tiene una). */
+  sedeActivaId: string | null;
   /** Instante de expiración absoluta, ms desde epoch. */
   expiraEn: number;
 }
@@ -54,7 +56,7 @@ export class SesionesService {
   }
 
   /** TTL en Redis: la inactividad, sin pasar de la expiración absoluta. 0 = ya expirada. */
-  private ttlSeg(d: DatosSesion, ahora = Date.now()): number {
+  ttlSeg(d: DatosSesion, ahora = Date.now()): number {
     return Math.max(0, Math.min(d.inactividadMin * 60, Math.floor((d.expiraEn - ahora) / 1000)));
   }
 
@@ -110,6 +112,7 @@ export class SesionesService {
         idioma: u.idioma as Idioma,
         inactividadMin,
         segundoFactorPendiente: fila.segundoFactorEn === null,
+        sedeActivaId: fila.sedeActivaId,
         expiraEn: fila.expiraEn.getTime(),
       };
     });
@@ -146,6 +149,16 @@ export class SesionesService {
     } catch (error) {
       this.logger.warn(`No se pudo actualizar la actividad de la sesión: ${String(error)}`);
     }
+  }
+
+  /** Persiste la sede activa en la BD (fuente de verdad) y en Redis; devuelve los datos nuevos. */
+  async fijarSedeActiva(token: string, datos: DatosSesion, sedeId: string): Promise<DatosSesion> {
+    await this.bd.conTransaccion((tx) =>
+      tx.update(sesion).set({ sedeActivaId: sedeId }).where(eq(sesion.id, datos.sesionId)),
+    );
+    const nuevos = { ...datos, sedeActivaId: sedeId };
+    await this.guardar(hashDeToken(token), nuevos);
+    return nuevos;
   }
 
   /** Tras rotar el token en la BD (ADR-007): el viejo deja de servir y el nuevo nace con el 2FA cumplido. */

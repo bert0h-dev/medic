@@ -45,11 +45,11 @@ interface ContextoPeticion {
   tenantId: string;
   usuarioId: string;
   sesionId: string;
-  sedeActivaId: string;
+  sedeActivaId?: string;          // sin valor hasta elegirla (varias sedes permitidas)
   sedesPermitidas: string[];
-  permisos: Set<string>;          // efectivos para la sede activa
+  permisos: string[];             // efectivos para la sede activa (el guard crea un Set)
   roles: string[];
-  descuentoMaxPct: number;        // el máximo de sus roles
+  descuentoMaxPct: string;        // el máximo de sus roles; string porque es numeric
   medicoId?: string;
   ip: string;
   userAgent: string;
@@ -58,7 +58,9 @@ interface ContextoPeticion {
 }
 ```
 
-Los permisos efectivos se calculan al iniciar sesión y se guardan en caché (Redis) por sesión; cambiar roles invalida esa caché.
+**Sede activa.** Al completar el 2FA, si el usuario puede usar exactamente una sede, esta se fija sola (en `sesion.sede_activa_id` y en Redis); si tiene varias, elige con `POST /auth/sede-activa` (403 `ACCESO_DENEGADO` si no es de las suyas). `sedesPermitidas` son las sedes activas del tenant si algún `usuario_rol` tiene `sede_id` nulo, o las de sus `usuario_rol` si no.
+
+**Caché de permisos.** Los permisos efectivos (roles de `usuario_rol` con `sede_id` nulo o igual a la sede activa; unión de sus permisos; mayor descuento) se calculan en el middleware de sesión y se guardan en Redis en `<prefijo>:permisos:<sesionId>:<version>`, con el TTL de la sesión. `version` es el contador `<prefijo>:permisos-version:<usuarioId>`: al cambiar roles o permisos de un usuario se llama a `PermisosService.invalidarPermisos(usuarioId)` (INCR), con lo que sus cachés dejan de valer en todas sus sesiones. La entrada guarda la sede para la que se calculó; al cambiar de sede se recalcula.
 
 ## 4. Autorización (RBAC)
 
@@ -74,6 +76,15 @@ En los controladores:
 @AccesoClinico({ pacienteDesde: 'nota' })   // guard de la sección 5
 firmar(@Param('id') id: string, @Body() dto: FirmarNotaDto) { ... }
 ```
+
+**Guard global, seguro por defecto** (`AccesoGuard`, `APP_GUARD`): toda ruta exige sesión con el 2FA cumplido (401 `NO_AUTENTICADO`; 403 `SEGUNDO_FACTOR_REQUERIDO` si está pendiente). Se declara lo contrario con decorador:
+
+- `@Publica()`: sin sesión (login, `/salud/*`).
+- `@SesionPendientePermitida()`: acepta sesión con el 2FA pendiente (rutas del 2FA y logout).
+- `@RequierePermiso(...codigos)`: además exige sede activa (403 `SEDE_ACTIVA_REQUERIDA`) y **todos** los códigos en los permisos efectivos (403 `ACCESO_DENEGADO`).
+- Sin decorador: solo sesión completa (`GET /auth/yo`, `POST /auth/sede-activa`). Esa lista es explícita en `apps/api/test/rutas.spec.ts`, que recorre todas las rutas y falla si alguna no declara su acceso.
+
+Los módulos no importan `POOL_BD`: acceden a la BD con `BaseDatos.conTransaccion` (regla de ESLint).
 
 ### 4.2 Catálogo de permisos del MVP
 

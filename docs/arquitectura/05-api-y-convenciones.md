@@ -10,6 +10,8 @@
 
 ## 2. Endpoints del MVP (mapa)
 
+`GET /auth/yo` y `POST /auth/sede-activa` (body `{ sedeId }`) responden lo mismo: `{ usuario, sedeActiva: {id,codigo,nombre} | null, sedes: [{id,codigo,nombre}], roles, permisos, descuentoMaxPct }`; `permisos` va ordenado y `descuentoMaxPct` es un string decimal (`"20.00"`). `sedeActiva` es `null` mientras el usuario no elija sede; las rutas con `@RequierePermiso` responden entonces 403 `SEDE_ACTIVA_REQUERIDA`.
+
 | Recurso | Endpoints principales |
 |---------|-----------------------|
 | Auth | `POST /auth/login`, `POST /auth/2fa/verificar`, `POST /auth/logout`, `GET /auth/yo`, `POST /auth/sede-activa`, `POST /auth/2fa/configurar` |

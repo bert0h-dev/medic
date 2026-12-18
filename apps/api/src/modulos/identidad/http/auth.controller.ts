@@ -1,12 +1,15 @@
-import { Body, Controller, Get, HttpCode, Post, Req, Res, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Post, Req, Res } from '@nestjs/common';
 import { type FastifyReply, type FastifyRequest } from 'fastify';
 import { ClsService } from 'nestjs-cls';
+import { z } from 'zod';
 
+import { Publica } from '../../../plataforma/http/publica.js';
 import { type ContextoPeticion } from '../../../plataforma/contexto/contexto.module.js';
 import { ErrorNegocio } from '../../../plataforma/errores/error-negocio.js';
 import {
   AuthService,
   esquemaLogin,
+  type CuerpoYo,
   type SegundoFactor,
   type UsuarioPublico,
 } from '../aplicacion/auth.service.js';
@@ -15,9 +18,11 @@ import {
   type SalidaVerificar,
   SegundoFactorService,
 } from '../aplicacion/segundo-factor.service.js';
+import { type AccesoEfectivo, PermisosService } from '../aplicacion/permisos.service.js';
 import { COOKIE_SESION } from './sesion.middleware.js';
 import { SesionPendientePermitida } from './sesion-pendiente-permitida.js';
-import { SesionRequerida } from './sesion-requerida.guard.js';
+
+const esquemaSedeActiva = z.object({ sedeId: z.uuid() });
 
 const OPCIONES_COOKIE = {
   httpOnly: true,
@@ -31,10 +36,12 @@ export class AuthController {
   constructor(
     private readonly auth: AuthService,
     private readonly segundoFactor: SegundoFactorService,
+    private readonly permisos: PermisosService,
     private readonly cls: ClsService<ContextoPeticion>,
   ) {}
 
   @Post('login')
+  @Publica()
   @HttpCode(200)
   async login(
     @Body() cuerpo: unknown,
@@ -53,7 +60,6 @@ export class AuthController {
   @Post('2fa/configurar')
   @HttpCode(200)
   @SesionPendientePermitida()
-  @UseGuards(SesionRequerida)
   async configurar2fa(): Promise<{ uri: string }> {
     return this.segundoFactor.configurar(this.usuarioConSesionPendiente());
   }
@@ -61,7 +67,6 @@ export class AuthController {
   @Post('2fa/verificar')
   @HttpCode(200)
   @SesionPendientePermitida()
-  @UseGuards(SesionRequerida)
   async verificar2fa(
     @Body() cuerpo: unknown,
     @Req() req: FastifyRequest,
@@ -84,7 +89,6 @@ export class AuthController {
   @Post('logout')
   @HttpCode(204)
   @SesionPendientePermitida()
-  @UseGuards(SesionRequerida)
   async logout(
     @Req() req: FastifyRequest,
     @Res({ passthrough: true }) res: FastifyReply,
@@ -96,12 +100,37 @@ export class AuthController {
     void res.clearCookie(COOKIE_SESION, OPCIONES_COOKIE);
   }
 
+  /** Solo sesión completa: sin @RequierePermiso. */
   @Get('yo')
-  @UseGuards(SesionRequerida)
-  async yo(): Promise<{ usuario: UsuarioPublico }> {
+  async yo(): Promise<CuerpoYo> {
+    return this.auth.yo(this.usuarioId(), this.accesoDelContexto());
+  }
+
+  @Post('sede-activa')
+  @HttpCode(200)
+  async sedeActiva(@Body() cuerpo: unknown, @Req() req: FastifyRequest): Promise<CuerpoYo> {
+    const { sedeId } = esquemaSedeActiva.parse(cuerpo);
+    const token = req.cookies[COOKIE_SESION];
+    if (!token) throw new ErrorNegocio('NO_AUTENTICADO', 401);
+    const acceso = await this.permisos.cambiarSede(token, sedeId);
+    return this.auth.yo(this.usuarioId(), acceso);
+  }
+
+  private usuarioId(): string {
     const usuarioId = this.cls.get('usuarioId');
     if (!usuarioId) throw new ErrorNegocio('NO_AUTENTICADO', 401);
-    return { usuario: await this.auth.yo(usuarioId) };
+    return usuarioId;
+  }
+
+  private accesoDelContexto(): AccesoEfectivo {
+    return {
+      sedeActivaId: this.cls.get('sedeActivaId') ?? null,
+      // el guard global garantiza sesión completa, por tanto el middleware ya los fijó
+      sedesPermitidas: this.cls.get('sedesPermitidas'),
+      permisos: this.cls.get('permisos'),
+      roles: this.cls.get('roles'),
+      descuentoMaxPct: this.cls.get('descuentoMaxPct'),
+    };
   }
 
   /** Las rutas del 2FA solo aplican mientras el segundo factor está pendiente. */
