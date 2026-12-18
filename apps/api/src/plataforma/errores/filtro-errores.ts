@@ -41,9 +41,10 @@ export class FiltroErrores implements ExceptionFilter {
     let codigo = 'ERROR_INTERNO';
     let params: Record<string, string | number> | undefined;
     let errores: { campo: string; codigo: string }[] | undefined;
+    let cabeceras: Record<string, string> | undefined;
 
     if (excepcion instanceof ErrorNegocio) {
-      ({ status, codigo, params } = excepcion);
+      ({ status, codigo, params, cabeceras } = excepcion);
     } else if (excepcion instanceof ZodError) {
       status = 400;
       codigo = 'VALIDACION';
@@ -61,6 +62,7 @@ export class FiltroErrores implements ExceptionFilter {
     const base = `error.${codigo}.title` in MENSAJES.es ? codigo : codigoGenerico(status);
 
     void res
+      .headers(cabeceras ?? {})
       .status(status)
       .type('application/problem+json')
       .send({

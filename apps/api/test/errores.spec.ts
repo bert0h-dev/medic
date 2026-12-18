@@ -49,7 +49,7 @@ let app: NestFastifyApplication;
 
 beforeAll(async () => {
   const modulo = await Test.createTestingModule({ imports: [PruebaModule] }).compile();
-  app = configurarAppHttp(
+  app = await configurarAppHttp(
     modulo.createNestApplication<NestFastifyApplication>(new FastifyAdapter(), { logger: false }),
   );
   await app.init();

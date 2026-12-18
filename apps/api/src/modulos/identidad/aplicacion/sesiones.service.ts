@@ -1,0 +1,158 @@
+import { createHash, randomBytes } from 'node:crypto';
+
+import { Inject, Injectable, Logger } from '@nestjs/common';
+import { type Idioma } from '@medic/shared';
+import { eq, min, sql } from 'drizzle-orm';
+import { type Redis } from 'ioredis';
+
+import { BaseDatos } from '../../../plataforma/bd/bd.module.js';
+import { type Tx } from '../../../plataforma/bd/transaccion.js';
+import { type Config } from '../../../plataforma/config/config.js';
+import { CONFIG } from '../../../plataforma/config/configuracion.module.js';
+import { REDIS } from '../../../plataforma/conexiones/conexiones.module.js';
+import { rol, sesion, usuario, usuarioRol } from '../infra/tablas.js';
+
+export const INACTIVIDAD_POR_DEFECTO_MIN = 15;
+export const EXPIRACION_ABSOLUTA_MS = 12 * 60 * 60 * 1000;
+const ACTIVIDAD_BD_CADA_SEG = 60;
+
+/** Lo que se guarda en Redis (sin el token ni su hash: la clave ya lo contiene). */
+export interface DatosSesion {
+  sesionId: string;
+  tenantId: string;
+  usuarioId: string;
+  idioma: Idioma;
+  inactividadMin: number;
+  /** Instante de expiración absoluta, ms desde epoch. */
+  expiraEn: number;
+}
+
+export const generarToken = (): { token: string; tokenHash: string } => {
+  const token = randomBytes(32).toString('base64url');
+  return { token, tokenHash: hashDeToken(token) };
+};
+export const hashDeToken = (token: string): string =>
+  createHash('sha256').update(token).digest('hex');
+
+@Injectable()
+export class SesionesService {
+  private readonly logger = new Logger('Sesiones');
+
+  constructor(
+    @Inject(REDIS) private readonly redis: Redis,
+    @Inject(CONFIG) private readonly config: Config,
+    private readonly bd: BaseDatos,
+  ) {}
+
+  private clave(tokenHash: string): string {
+    return `${this.config.redis.prefijo}:sesion:${tokenHash}`;
+  }
+  private claveActividad(sesionId: string): string {
+    return `${this.config.redis.prefijo}:sesion-actividad:${sesionId}`;
+  }
+
+  /** TTL en Redis: la inactividad, sin pasar de la expiración absoluta. 0 = ya expirada. */
+  private ttlSeg(d: DatosSesion, ahora = Date.now()): number {
+    return Math.max(0, Math.min(d.inactividadMin * 60, Math.floor((d.expiraEn - ahora) / 1000)));
+  }
+
+  async guardar(tokenHash: string, datos: DatosSesion): Promise<void> {
+    const ttl = this.ttlSeg(datos);
+    if (ttl > 0) await this.redis.set(this.clave(tokenHash), JSON.stringify(datos), 'EX', ttl);
+  }
+
+  /** Redis primero; si no está (expiró o se perdió) la BD manda y se repone Redis. null = sin sesión válida. */
+  async resolver(token: string): Promise<DatosSesion | null> {
+    const tokenHash = hashDeToken(token);
+    let datos = await this.leerRedis(tokenHash);
+    if (!datos) {
+      datos = await this.leerBd(tokenHash);
+      if (!datos) return null;
+      await this.guardar(tokenHash, datos);
+    }
+    if (this.ttlSeg(datos) === 0) return null;
+    return datos;
+  }
+
+  private async leerRedis(tokenHash: string): Promise<DatosSesion | null> {
+    try {
+      const crudo = await this.redis.get(this.clave(tokenHash));
+      return crudo ? (JSON.parse(crudo) as DatosSesion) : null;
+    } catch (error) {
+      // Redis caído o dato corrupto: la BD es la fuente de verdad
+      this.logger.warn(`Redis no disponible para la sesión: ${String(error)}`);
+      return null;
+    }
+  }
+
+  private leerBd(tokenHash: string): Promise<DatosSesion | null> {
+    return this.bd.conTransaccionSinTenant(async (tx) => {
+      // ADR-011: la política resolver_token abre solo la fila con este hash
+      await tx.execute(sql`select set_config('app.token_hash', ${tokenHash}, true)`);
+      const [fila] = await tx.select().from(sesion).where(eq(sesion.tokenHash, tokenHash));
+      if (!fila || fila.revocadaEn || fila.expiraEn.getTime() <= Date.now()) return null;
+
+      await tx.execute(sql`select set_config('app.tenant_id', ${fila.tenantId}, true)`);
+      const [u] = await tx
+        .select({ estado: usuario.estado, idioma: usuario.idioma })
+        .from(usuario)
+        .where(eq(usuario.id, fila.usuarioId));
+      if (u?.estado !== 'activo') return null;
+      const inactividadMin = await this.inactividadDe(tx, fila.usuarioId);
+      if (fila.ultimaActividadEn.getTime() + inactividadMin * 60_000 <= Date.now()) return null;
+
+      return {
+        sesionId: fila.id,
+        tenantId: fila.tenantId,
+        usuarioId: fila.usuarioId,
+        idioma: u.idioma as Idioma,
+        inactividadMin,
+        expiraEn: fila.expiraEn.getTime(),
+      };
+    });
+  }
+
+  /** La inactividad más estricta de los roles del usuario (15 si no tiene roles). */
+  async inactividadDe(tx: Tx, usuarioId: string): Promise<number> {
+    const [r] = await tx
+      .select({ m: min(rol.inactividadMin) })
+      .from(usuarioRol)
+      .innerJoin(rol, eq(rol.id, usuarioRol.rolId))
+      .where(eq(usuarioRol.usuarioId, usuarioId));
+    return r?.m ?? INACTIVIDAD_POR_DEFECTO_MIN;
+  }
+
+  /** Actividad: renueva el TTL en Redis y, como máximo una vez por minuto, la BD. */
+  async registrarActividad(token: string, datos: DatosSesion): Promise<void> {
+    try {
+      await this.redis.expire(this.clave(hashDeToken(token)), this.ttlSeg(datos));
+      const toca = await this.redis.set(
+        this.claveActividad(datos.sesionId),
+        '1',
+        'EX',
+        ACTIVIDAD_BD_CADA_SEG,
+        'NX',
+      );
+      if (toca !== 'OK') return;
+      await this.bd.conTransaccion((tx) =>
+        tx
+          .update(sesion)
+          .set({ ultimaActividadEn: sql`now()` })
+          .where(eq(sesion.id, datos.sesionId)),
+      );
+    } catch (error) {
+      this.logger.warn(`No se pudo actualizar la actividad de la sesión: ${String(error)}`);
+    }
+  }
+
+  /** Revoca en la BD (fuente de verdad) y en Redis; efecto inmediato. */
+  async revocar(token: string, sesionId: string): Promise<void> {
+    await this.bd.conTransaccion((tx) =>
+      tx
+        .update(sesion)
+        .set({ revocadaEn: sql`now()` })
+        .where(eq(sesion.id, sesionId)),
+    );
+    await this.redis.del(this.clave(hashDeToken(token)), this.claveActividad(sesionId));
+  }
+}

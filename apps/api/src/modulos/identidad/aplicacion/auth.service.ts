@@ -1,0 +1,192 @@
+import { Inject, Injectable } from '@nestjs/common';
+import { type Idioma } from '@medic/shared';
+import { and, eq, isNull, sql } from 'drizzle-orm';
+import { type Redis } from 'ioredis';
+import { z } from 'zod';
+
+import { BaseDatos } from '../../../plataforma/bd/bd.module.js';
+import { type Config } from '../../../plataforma/config/config.js';
+import { CONFIG } from '../../../plataforma/config/configuracion.module.js';
+import { REDIS } from '../../../plataforma/conexiones/conexiones.module.js';
+import { ErrorNegocio } from '../../../plataforma/errores/error-negocio.js';
+import { limitarPeticiones } from '../../../plataforma/http/limite-peticiones.js';
+import { tenant } from '../../organizacion/index.js';
+import { minutosDeBloqueo, registrarFallo } from '../dominio/bloqueo.js';
+import { verificarContrasena } from '../infra/contrasenas.js';
+import { sesion, usuario } from '../infra/tablas.js';
+import {
+  type DatosSesion,
+  EXPIRACION_ABSOLUTA_MS,
+  generarToken,
+  hashDeToken,
+  SesionesService,
+} from './sesiones.service.js';
+
+export const esquemaLogin = z.object({
+  tenant: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .min(1)
+    .max(63)
+    .regex(/^[a-z0-9-]+$/),
+  email: z.string().trim().toLowerCase().max(254).pipe(z.email()),
+  // tope de longitud: evita usar Argon2 con entradas enormes
+  contrasena: z.string().min(1).max(1024),
+});
+export type EntradaLogin = z.infer<typeof esquemaLogin>;
+
+export interface UsuarioPublico {
+  id: string;
+  nombre: string;
+  apellidos: string;
+  email: string;
+  idioma: Idioma;
+}
+
+const LIMITE_LOGIN_POR_IP = 10;
+const LIMITE_LOGIN_POR_CUENTA = 5;
+
+type ResultadoLogin =
+  | { tipo: 'ok'; token: string; usuario: UsuarioPublico; datos: DatosSesion }
+  | { tipo: 'credenciales' }
+  | { tipo: 'bloqueada'; minutos: number };
+
+@Injectable()
+export class AuthService {
+  constructor(
+    private readonly bd: BaseDatos,
+    private readonly sesiones: SesionesService,
+    @Inject(REDIS) private readonly redis: Redis,
+    @Inject(CONFIG) private readonly config: Config,
+  ) {}
+
+  async login(
+    entrada: EntradaLogin,
+    origen: { ip: string; userAgent: string | undefined },
+  ): Promise<{ token: string; usuario: UsuarioPublico }> {
+    const p = this.config.redis.prefijo;
+    // Antes de tocar la contraseña: así un atacante no obtiene intentos de Argon2 gratis
+    await limitarPeticiones(this.redis, `${p}:limite:login-ip:${origen.ip}`, LIMITE_LOGIN_POR_IP);
+    await limitarPeticiones(
+      this.redis,
+      // hash: Redis (fuera de México) no debe guardar el correo en claves
+      `${p}:limite:login-cuenta:${hashDeToken(`${entrada.tenant}:${entrada.email}`)}`,
+      LIMITE_LOGIN_POR_CUENTA,
+    );
+
+    // Los fallos deben persistir: la transacción los guarda y el error se lanza después
+    const r = await this.intentar(entrada, origen);
+    if (r.tipo === 'credenciales') throw new ErrorNegocio('CREDENCIALES_INVALIDAS', 401);
+    if (r.tipo === 'bloqueada')
+      throw new ErrorNegocio('CUENTA_BLOQUEADA', 423, { minutos: r.minutos });
+
+    await this.sesiones.guardar(hashDeToken(r.token), r.datos);
+    return { token: r.token, usuario: r.usuario };
+  }
+
+  private intentar(
+    entrada: EntradaLogin,
+    origen: { ip: string; userAgent: string | undefined },
+  ): Promise<ResultadoLogin> {
+    return this.bd.conTransaccionSinTenant(async (tx): Promise<ResultadoLogin> => {
+      // ADR-011: resolver_slug expone solo el tenant con este slug
+      await tx.execute(sql`select set_config('app.tenant_slug', ${entrada.tenant}, true)`);
+      const [t] = await tx
+        .select({ id: tenant.id, estado: tenant.estado })
+        .from(tenant)
+        .where(eq(tenant.slug, entrada.tenant));
+      if (t?.estado !== 'activo') {
+        await verificarContrasena(null, entrada.contrasena); // iguala tiempos
+        return { tipo: 'credenciales' };
+      }
+      await tx.execute(sql`select set_config('app.tenant_id', ${t.id}, true)`);
+
+      // FOR UPDATE: los intentos concurrentes a una misma cuenta se serializan y no evaden el contador
+      const [u] = await tx
+        .select()
+        .from(usuario)
+        .where(and(eq(usuario.email, entrada.email), isNull(usuario.eliminadoEn)))
+        .for('update');
+      if (u?.estado !== 'activo' || !u.passwordHash) {
+        await verificarContrasena(null, entrada.contrasena);
+        return { tipo: 'credenciales' };
+      }
+
+      const ahora = new Date();
+      const minutos = minutosDeBloqueo(u.bloqueadoHasta, ahora);
+      if (minutos > 0) return { tipo: 'bloqueada', minutos };
+
+      if (!(await verificarContrasena(u.passwordHash, entrada.contrasena))) {
+        const fallo = registrarFallo(u.intentosFallidos, ahora);
+        await tx
+          .update(usuario)
+          .set({
+            intentosFallidos: fallo.intentosFallidos,
+            bloqueadoHasta: fallo.bloqueadoHasta ?? u.bloqueadoHasta,
+          })
+          .where(eq(usuario.id, u.id));
+        return { tipo: 'credenciales' };
+      }
+
+      await tx
+        .update(usuario)
+        .set({ intentosFallidos: 0, bloqueadoHasta: null, ultimoAccesoEn: ahora })
+        .where(eq(usuario.id, u.id));
+
+      // Rotación: cada login crea un token nuevo, nunca se reutiliza uno previo
+      const { token, tokenHash } = generarToken();
+      const inactividadMin = await this.sesiones.inactividadDe(tx, u.id);
+      const expiraEn = ahora.getTime() + EXPIRACION_ABSOLUTA_MS;
+      const [s] = await tx
+        .insert(sesion)
+        .values({
+          tenantId: t.id,
+          usuarioId: u.id,
+          tokenHash,
+          expiraEn: new Date(expiraEn),
+          ip: origen.ip,
+          userAgent: origen.userAgent?.slice(0, 512),
+          ultimaActividadEn: ahora,
+          // shortcut: sin TOTP aún, la 2.4 la deja null hasta verificar
+          segundoFactorEn: ahora,
+        })
+        .returning({ id: sesion.id });
+      if (!s) throw new Error('insert de sesión sin fila');
+
+      return {
+        tipo: 'ok',
+        token,
+        usuario: aPublico(u),
+        datos: {
+          sesionId: s.id,
+          tenantId: t.id,
+          usuarioId: u.id,
+          idioma: u.idioma as Idioma,
+          inactividadMin,
+          expiraEn,
+        },
+      };
+    });
+  }
+
+  async logout(token: string, sesionId: string): Promise<void> {
+    await this.sesiones.revocar(token, sesionId);
+  }
+
+  async yo(usuarioId: string): Promise<UsuarioPublico> {
+    const [u] = await this.bd.conTransaccion((tx) =>
+      tx.select().from(usuario).where(eq(usuario.id, usuarioId)),
+    );
+    if (!u) throw new ErrorNegocio('NO_AUTENTICADO', 401);
+    return aPublico(u);
+  }
+}
+
+const aPublico = (u: typeof usuario.$inferSelect): UsuarioPublico => ({
+  id: u.id,
+  nombre: u.nombre,
+  apellidos: u.apellidos,
+  email: u.email,
+  idioma: u.idioma as Idioma,
+});
