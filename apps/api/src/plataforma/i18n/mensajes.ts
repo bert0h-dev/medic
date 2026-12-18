@@ -16,6 +16,13 @@ const es = {
   'error.REGLA_DE_NEGOCIO.detail': 'La operación no cumple una regla de negocio.',
   'error.DEMASIADAS_PETICIONES.title': 'Demasiadas peticiones',
   'error.DEMASIADAS_PETICIONES.detail': 'Espera un momento e inténtalo de nuevo.',
+  'error.CREDENCIALES_INVALIDAS.title': 'Credenciales inválidas',
+  'error.CREDENCIALES_INVALIDAS.detail': 'La clínica, el correo o la contraseña no son correctos.',
+  'error.CUENTA_BLOQUEADA.title': 'Cuenta bloqueada temporalmente',
+  'error.CUENTA_BLOQUEADA.detail':
+    'Demasiados intentos fallidos. Inténtalo de nuevo en {minutos} minuto(s).',
+  'error.CABECERA_REQUERIDA.title': 'Cabecera requerida',
+  'error.CABECERA_REQUERIDA.detail': 'Falta la cabecera X-Requested-With.',
   'error.ERROR_INTERNO.title': 'Error interno',
   'error.ERROR_INTERNO.detail': 'Ocurrió un error inesperado. Si persiste, indica el traceId.',
 };
@@ -35,6 +42,12 @@ const en: typeof es = {
   'error.REGLA_DE_NEGOCIO.detail': 'The operation does not satisfy a business rule.',
   'error.DEMASIADAS_PETICIONES.title': 'Too many requests',
   'error.DEMASIADAS_PETICIONES.detail': 'Wait a moment and try again.',
+  'error.CREDENCIALES_INVALIDAS.title': 'Invalid credentials',
+  'error.CREDENCIALES_INVALIDAS.detail': 'The clinic, email or password is incorrect.',
+  'error.CUENTA_BLOQUEADA.title': 'Account temporarily locked',
+  'error.CUENTA_BLOQUEADA.detail': 'Too many failed attempts. Try again in {minutos} minute(s).',
+  'error.CABECERA_REQUERIDA.title': 'Required header',
+  'error.CABECERA_REQUERIDA.detail': 'The X-Requested-With header is missing.',
   'error.ERROR_INTERNO.title': 'Internal error',
   'error.ERROR_INTERNO.detail': 'An unexpected error occurred. If it persists, quote the traceId.',
 };

@@ -57,9 +57,11 @@ export const rol = identidad.table(
     descuentoMaxPct: numeric('descuento_max_pct', { precision: 5, scale: 2 })
       .notNull()
       .default('0'),
+    inactividadMin: integer('inactividad_min').notNull().default(15),
   },
   (t) => [
     unique().on(t.tenantId, t.codigo).nullsNotDistinct(),
+    check('rol_inactividad_min_check', sql`${t.inactividadMin} > 0`),
     unique().on(t.id, t.tenantId), // destino de la FK compuesta de rol_permiso
     check('rol_descuento_max_pct_check', sql`${t.descuentoMaxPct} between 0 and 100`),
   ],
@@ -93,7 +95,7 @@ export const usuario = identidad.table(
     nombre: text().notNull(),
     apellidos: text().notNull(),
     telefono: text(),
-    passwordHash: text('password_hash'), // nullable hasta la tarea 2.3
+    passwordHash: text('password_hash'), // null = aún sin contraseña (no puede entrar)
     totpSecretoCifrado: bytea('totp_secreto_cifrado'),
     totpActivo: boolean('totp_activo').notNull().default(false),
     codigosRecuperacionHash: text('codigos_recuperacion_hash').array(),
@@ -126,6 +128,8 @@ export const sesion = identidad.table('sesion', {
   ip: inet(),
   userAgent: text('user_agent'),
   revocadaEn: timestamp('revocada_en', { withTimezone: true }),
+  // shortcut: sin TOTP aún (2.3 la llena al crear la sesión); la 2.4 la deja null hasta verificar
+  segundoFactorEn: timestamp('segundo_factor_en', { withTimezone: true }),
   sedeActivaId: uuid('sede_activa_id').references(() => sede.id),
 });
 

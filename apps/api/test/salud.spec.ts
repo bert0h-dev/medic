@@ -27,7 +27,7 @@ async function crearApp(verificadores: VerificadorSalud[]): Promise<NestFastifyA
   class SaludPruebaModule {}
 
   const modulo = await Test.createTestingModule({ imports: [SaludPruebaModule] }).compile();
-  app = configurarAppHttp(
+  app = await configurarAppHttp(
     modulo.createNestApplication<NestFastifyApplication>(new FastifyAdapter(), { logger: false }),
   );
   await app.init();

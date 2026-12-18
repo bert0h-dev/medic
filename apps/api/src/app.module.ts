@@ -1,5 +1,6 @@
 import { type DynamicModule, Module } from '@nestjs/common';
 
+import { IdentidadModule } from './modulos/identidad/index.js';
 import { BdModule } from './plataforma/bd/bd.module.js';
 import { type Config } from './plataforma/config/config.js';
 import { ConfiguracionModule } from './plataforma/config/configuracion.module.js';
@@ -21,6 +22,7 @@ export class AppModule {
         ContextoModule.http,
         BdModule,
         SaludModule,
+        IdentidadModule,
       ],
     };
   }

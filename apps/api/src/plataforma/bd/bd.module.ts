@@ -21,6 +21,14 @@ export class BaseDatos {
   conTransaccion<T>(fn: (tx: Tx) => Promise<T>): Promise<T> {
     return conTransaccion(this.db, this.cls.get('tenantId'), fn);
   }
+
+  /**
+   * Transacción sin tenant, solo para resolverlo (login y sesión, ADR-011): quien llama fija
+   * `app.tenant_slug` / `app.token_hash` y luego `app.tenant_id`, siempre con `set_config(..., true)`.
+   */
+  conTransaccionSinTenant<T>(fn: (tx: Tx) => Promise<T>): Promise<T> {
+    return conTransaccion(this.db, undefined, fn);
+  }
 }
 
 @Global()
