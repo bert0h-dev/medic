@@ -17,12 +17,14 @@
 
 ## Semana 2 · Identidad, permisos y auditoría
 
+> **Orden ajustado (2026-12-17):** 2.4 → 2.5 → 3.4 → 2.6 → 2.7 → resto de la semana 3, para tener el login con el menú funcionando en el navegador antes. La 3.4 adelanta solo la parte de `packages/i18n` que necesitan sus pantallas; el resto de la 3.3 sigue en su lugar.
+
 | # | Tarea | Terminado cuando… |
 |---|-------|-------------------|
 | 2.1 | Esquema `organizacion` (tenant, sede, área, recurso, configuración) + semilla de CMP (RS, ZR, `America/Tijuana`) | Semilla aplicada ✅ |
 | 2.2 | Esquema `identidad` + semilla de permisos y roles de sistema | Catálogo de permisos de [03](03-seguridad-y-acceso.md) §4.2 sembrado ✅ |
 | 2.3 | Login con Argon2id, sesión opaca en cookie, expiración por inactividad, bloqueo por intentos, *rate limiting* | E2E de login/logout ✅ |
-| 2.4 | TOTP: configurar, verificar, códigos de recuperación; obligatorio para el personal | Un usuario sin 2FA no pasa del primer login |
+| 2.4 | TOTP: configurar, verificar, códigos de recuperación; obligatorio para el personal | Un usuario sin 2FA no pasa del primer login ✅ |
 | 2.5 | Guard `@RequierePermiso`, sede activa, caché de permisos | Pruebas por endpoint |
 | 2.6 | Esquema `auditoria` particionado + `AuditoriaService` + interceptor `@AuditarLectura` + job de sellado y verificador | Cadena verificada en una prueba |
 | 2.7 | Outbox: publicar en la transacción, worker con `SKIP LOCKED`, `outbox_consumo`, reintentos con espera exponencial | Prueba: evento procesado una sola vez por handler aunque se reintente |

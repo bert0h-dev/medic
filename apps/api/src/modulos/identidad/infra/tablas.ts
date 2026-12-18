@@ -2,6 +2,7 @@ import { randomUUIDv7 } from 'node:crypto';
 
 import { sql } from 'drizzle-orm';
 import {
+  bigint,
   boolean,
   check,
   customType,
@@ -97,6 +98,7 @@ export const usuario = identidad.table(
     telefono: text(),
     passwordHash: text('password_hash'), // null = aún sin contraseña (no puede entrar)
     totpSecretoCifrado: bytea('totp_secreto_cifrado'),
+    totpUltimoPaso: bigint('totp_ultimo_paso', { mode: 'number' }), // anti-replay
     totpActivo: boolean('totp_activo').notNull().default(false),
     codigosRecuperacionHash: text('codigos_recuperacion_hash').array(),
     idioma: text().notNull().default('es'),
@@ -128,7 +130,7 @@ export const sesion = identidad.table('sesion', {
   ip: inet(),
   userAgent: text('user_agent'),
   revocadaEn: timestamp('revocada_en', { withTimezone: true }),
-  // shortcut: sin TOTP aún (2.3 la llena al crear la sesión); la 2.4 la deja null hasta verificar
+  // null = 2FA pendiente
   segundoFactorEn: timestamp('segundo_factor_en', { withTimezone: true }),
   sedeActivaId: uuid('sede_activa_id').references(() => sede.id),
 });

@@ -41,6 +41,8 @@ jobs:
       DATABASE_URL_MIGRACIONES: postgresql://medic_owner:owner_ci@localhost:5432/medic
       DATABASE_URL: postgresql://medic_app:app_ci@localhost:5432/medic
       REDIS_URL: redis://localhost:6379
+      # 32 bytes en base64, ficticia (solo CI)
+      TOTP_CLAVE_CIFRADO: Y2ktdG90cC1jbGF2ZS1maWN0aWNpYS0zMi1ieXRlcyE=
       # Exigidas por la configuración para arrancar AppModule; ninguna se conecta al iniciar
       # (S3 y Redis son perezosos; Gotenberg y SMTP aún no tienen cliente). Valores ficticios.
       S3_BUCKET: medic-ci

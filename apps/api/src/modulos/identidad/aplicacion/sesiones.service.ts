@@ -23,6 +23,8 @@ export interface DatosSesion {
   usuarioId: string;
   idioma: Idioma;
   inactividadMin: number;
+  /** true hasta completar el 2FA: solo sirve para las rutas del propio 2FA y el logout. */
+  segundoFactorPendiente: boolean;
   /** Instante de expiración absoluta, ms desde epoch. */
   expiraEn: number;
 }
@@ -107,6 +109,7 @@ export class SesionesService {
         usuarioId: fila.usuarioId,
         idioma: u.idioma as Idioma,
         inactividadMin,
+        segundoFactorPendiente: fila.segundoFactorEn === null,
         expiraEn: fila.expiraEn.getTime(),
       };
     });
@@ -143,6 +146,12 @@ export class SesionesService {
     } catch (error) {
       this.logger.warn(`No se pudo actualizar la actividad de la sesión: ${String(error)}`);
     }
+  }
+
+  /** Tras rotar el token en la BD (ADR-007): el viejo deja de servir y el nuevo nace con el 2FA cumplido. */
+  async reemplazar(tokenViejo: string, tokenNuevoHash: string, datos: DatosSesion): Promise<void> {
+    await this.redis.del(this.clave(hashDeToken(tokenViejo)));
+    await this.guardar(tokenNuevoHash, { ...datos, segundoFactorPendiente: false });
   }
 
   /** Revoca en la BD (fuente de verdad) y en Redis; efecto inmediato. */

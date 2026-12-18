@@ -8,6 +8,8 @@ export interface ContextoPeticion extends ClsStore {
   tenantId?: string;
   usuarioId?: string;
   sesionId?: string;
+  /** true mientras la sesión no haya completado el 2FA. */
+  segundoFactorPendiente?: boolean;
   /** Lo fija la sesión; sin valor se usa `es`. */
   idioma?: Idioma;
 }
