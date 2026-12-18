@@ -50,6 +50,34 @@
       "when": 1797558623685,
       "tag": "0006_organizacion_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797559326453,
+      "tag": "0007_identidad",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797559326728,
+      "tag": "0008_identidad_rls",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797559326995,
+      "tag": "0009_permisos_y_roles",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797559460087,
+      "tag": "0010_rol_permiso_fk_tenant",
+      "breakpoints": true
     }
   ]
 }

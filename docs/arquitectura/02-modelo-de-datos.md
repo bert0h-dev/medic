@@ -112,15 +112,17 @@ CREATE POLICY aislamiento ON pacientes.paciente
 
 ### 4.3 `identidad`
 
+`creado_por`/`actualizado_por` no llevan FK a `usuario`, para no acoplar cada módulo a las tablas internas de identidad.
+
 | Tabla | Columnas clave | Notas |
 |-------|----------------|-------|
 | `usuario` | `email citext`, `nombre`, `apellidos`, `telefono`, `password_hash` (Argon2id), `totp_secreto_cifrado bytea`, `totp_activo`, `codigos_recuperacion_hash text[]`, `idioma`, `estado` (`activo`, `bloqueado`, `baja`), `intentos_fallidos`, `bloqueado_hasta`, `ultimo_acceso_en`, `pin_firma_hash` | `UNIQUE (tenant_id, email)` |
 | `sesion` | `usuario_id`, `token_hash` (SHA-256), `creada_en`, `ultima_actividad_en`, `expira_en`, `ip inet`, `user_agent`, `revocada_en`, `sede_activa_id` | También en Redis para validación rápida; la BD es la fuente de verdad |
-| `permiso` | `codigo` (`expediente.nota.firmar`), `modulo`, `descripcion` | **Global** (sin tenant): catálogo sembrado por migración |
-| `rol` | `nombre`, `codigo`, `es_sistema`, `descuento_max_pct numeric(5,2)` | Roles base sembrados; el tenant puede crear más |
-| `rol_permiso` | `rol_id`, `permiso_codigo` | |
+| `permiso` | `codigo` (`expediente.nota.firmar`), `modulo`, `descripcion` | **Global** (sin tenant, sin RLS): catálogo sembrado por migración; `medic_app` solo tiene SELECT (`REVOKE` de escritura) |
+| `rol` | `tenant_id` (nullable), `nombre`, `codigo`, `descuento_max_pct numeric(5,2)` | `tenant_id` null = rol de sistema (reemplaza a `es_sistema`). Único (`tenant_id`, `codigo`) con NULLS NOT DISTINCT. Políticas: `lectura` (sistema + propios) y `aislamiento` (escritura solo de lo propio); el tenant puede crear más roles |
+| `rol_permiso` | `tenant_id` (nullable, igual al de su rol), `rol_id`, `permiso_codigo` | Mismas políticas que `rol` (el `tenant_id` evita el join en la RLS) |
 | `usuario_rol` | `usuario_id`, `rol_id`, `sede_id` (null = todas) | Un usuario puede tener varios roles, por sede |
-| `acceso_emergencia` | `usuario_id`, `paciente_id`, `motivo`, `inicio`, `expira_en`, `revisado_por`, `revisado_en`, `dictamen` | "Romper el cristal": 4 h por defecto; notifica al director médico |
+| `acceso_emergencia` | `usuario_id`, `paciente_id`, `motivo`, `inicio`, `expira_en`, `revisado_por`, `revisado_en`, `dictamen` | "Romper el cristal": 4 h por defecto; notifica al director médico. **Pendiente**: requiere `pacientes`; se crea después |
 
 ### 4.4 `catalogos`
 
