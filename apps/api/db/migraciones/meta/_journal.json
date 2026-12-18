@@ -92,6 +92,13 @@
       "when": 1797561241578,
       "tag": "0012_usuario_totp_ultimo_paso",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797566170953,
+      "tag": "0013_auditoria_evento",
+      "breakpoints": true
     }
   ]
 }

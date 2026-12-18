@@ -16,7 +16,8 @@
     "test:integracion": "vitest run --config vitest.integracion.config.ts",
     "db:generate": "node --env-file-if-exists=../../.env ./node_modules/drizzle-kit/bin.cjs generate",
     "db:migrate": "node --env-file-if-exists=../../.env db/migrar.ts",
-    "db:seed": "node --env-file-if-exists=../../.env db/semillas/cmp.ts"
+    "db:seed": "node --env-file-if-exists=../../.env db/semillas/cmp.ts",
+    "auditoria:verificar": "node --env-file-if-exists=../../.env db/auditoria-verificar.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1189.0",

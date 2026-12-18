@@ -1,5 +1,6 @@
 import { type DynamicModule, Module } from '@nestjs/common';
 
+import { AuditoriaWorkerModule } from './modulos/auditoria/index.js';
 import { BdModule } from './plataforma/bd/bd.module.js';
 import { type Config } from './plataforma/config/config.js';
 import { ConfiguracionModule } from './plataforma/config/configuracion.module.js';
@@ -20,6 +21,7 @@ export class WorkerModule {
         ConexionesModule,
         ContextoModule.worker,
         BdModule,
+        AuditoriaWorkerModule,
       ],
       providers: [Latido],
     };

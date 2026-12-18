@@ -10,6 +10,7 @@ import { CONFIG } from '../../../plataforma/config/configuracion.module.js';
 import { REDIS } from '../../../plataforma/conexiones/conexiones.module.js';
 import { ErrorNegocio } from '../../../plataforma/errores/error-negocio.js';
 import { limitarPeticiones } from '../../../plataforma/http/limite-peticiones.js';
+import { AuditoriaService } from '../../auditoria/index.js';
 import { sede, tenant } from '../../organizacion/index.js';
 import { minutosDeBloqueo, registrarFallo } from '../dominio/bloqueo.js';
 import { verificarContrasena } from '../infra/contrasenas.js';
@@ -82,6 +83,7 @@ export class AuthService {
   constructor(
     private readonly bd: BaseDatos,
     private readonly sesiones: SesionesService,
+    private readonly auditoria: AuditoriaService,
     @Inject(REDIS) private readonly redis: Redis,
     @Inject(CONFIG) private readonly config: Config,
   ) {}
@@ -126,6 +128,15 @@ export class AuthService {
         return { tipo: 'credenciales' };
       }
       await tx.execute(sql`select set_config('app.tenant_id', ${t.id}, true)`);
+      // Aún no hay contexto de sesión: el evento lleva tenant y origen explícitos. En el fallo por
+      // credenciales no se guarda el correo (ni nada más que el motivo): puede ser de un tercero.
+      const evento = {
+        tenantId: t.id,
+        sesionId: null,
+        sedeId: null,
+        ip: origen.ip,
+        userAgent: origen.userAgent ?? null,
+      };
 
       // FOR UPDATE: los intentos concurrentes a una misma cuenta se serializan y no evaden el contador
       const [u] = await tx
@@ -135,6 +146,12 @@ export class AuthService {
         .for('update');
       if (u?.estado !== 'activo' || !u.passwordHash) {
         await verificarContrasena(null, entrada.contrasena);
+        await this.auditoria.registrar(tx, {
+          ...evento,
+          accion: 'login_fallido',
+          usuarioId: u?.id ?? null,
+          despues: { motivo: 'credenciales' },
+        });
         return { tipo: 'credenciales' };
       }
 
@@ -151,6 +168,19 @@ export class AuthService {
             bloqueadoHasta: fallo.bloqueadoHasta ?? u.bloqueadoHasta,
           })
           .where(eq(usuario.id, u.id));
+        await this.auditoria.registrar(tx, {
+          ...evento,
+          accion: 'login_fallido',
+          usuarioId: u.id,
+          despues: { motivo: 'credenciales' },
+        });
+        if (fallo.bloqueadoHasta)
+          await this.auditoria.registrar(tx, {
+            ...evento,
+            accion: 'login_bloqueado',
+            usuarioId: u.id,
+            despues: { intentosFallidos: fallo.intentosFallidos, hasta: fallo.bloqueadoHasta },
+          });
         return { tipo: 'credenciales' };
       }
 
@@ -174,6 +204,16 @@ export class AuthService {
         })
         .returning({ id: sesion.id });
       if (!s) throw new Error('insert de sesión sin fila');
+      const segundoFactor: SegundoFactor = u.totpActivo ? 'verificar' : 'configurar';
+      await this.auditoria.registrar(tx, {
+        ...evento,
+        accion: 'login',
+        usuarioId: u.id,
+        sesionId: s.id,
+        entidad: 'sesion',
+        entidadId: s.id,
+        despues: { segundoFactor },
+      });
 
       return {
         tipo: 'ok',
@@ -189,7 +229,7 @@ export class AuthService {
           sedeActivaId: null,
           expiraEn,
         },
-        segundoFactor: u.totpActivo ? 'verificar' : 'configurar',
+        segundoFactor,
       };
     });
   }

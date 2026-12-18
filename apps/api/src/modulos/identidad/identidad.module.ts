@@ -2,6 +2,7 @@ import { type MiddlewareConsumer, Module, type NestModule, RequestMethod } from 
 
 import { APP_GUARD } from '@nestjs/core';
 
+import { AuditoriaModule } from '../auditoria/index.js';
 import { AuthService } from './aplicacion/auth.service.js';
 import { SegundoFactorService } from './aplicacion/segundo-factor.service.js';
 import { PermisosService } from './aplicacion/permisos.service.js';
@@ -11,6 +12,7 @@ import { AuthController } from './http/auth.controller.js';
 import { SesionMiddleware } from './http/sesion.middleware.js';
 
 @Module({
+  imports: [AuditoriaModule],
   controllers: [AuthController],
   providers: [
     AuthService,

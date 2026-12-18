@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import type { Idioma } from '@medic/shared';
 import { randomUUIDv7 } from 'node:crypto';
+
+import { type FastifyRequest } from 'fastify';
 import { ClsModule, type ClsStore } from 'nestjs-cls';
 
 /** Datos que viajan con cada petición/job. Tenant, usuario y sesión los asigna el middleware de sesión. */
@@ -18,6 +20,9 @@ export interface ContextoPeticion extends ClsStore {
   /** Permisos efectivos del usuario en la sede activa (`modulo.recurso.accion`). */
   permisos?: string[];
   roles?: string[];
+  /** Origen de la petición HTTP (para la bitácora de auditoría). */
+  ip?: string;
+  userAgent?: string;
   /** Mayor descuento entre sus roles; string porque es numeric (ADR-006). */
   descuentoMaxPct?: string;
 }
@@ -28,6 +33,15 @@ export class ContextoModule {
   static http = ClsModule.forRoot({
     global: true,
     middleware: { mount: true, generateId: true, idGenerator: () => randomUUIDv7() },
+    // El middleware de Nest recibe el request crudo (sin `ip` con trustProxy): el origen se toma en el guard
+    guard: {
+      mount: true,
+      setup: (cls, contexto) => {
+        const req = contexto.switchToHttp().getRequest<FastifyRequest>();
+        cls.set('ip', req.ip);
+        cls.set('userAgent', req.headers['user-agent']);
+      },
+    },
   });
   static worker = ClsModule.forRoot({ global: true });
 }

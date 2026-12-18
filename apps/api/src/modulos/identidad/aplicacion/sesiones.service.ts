@@ -10,6 +10,7 @@ import { type Tx } from '../../../plataforma/bd/transaccion.js';
 import { type Config } from '../../../plataforma/config/config.js';
 import { CONFIG } from '../../../plataforma/config/configuracion.module.js';
 import { REDIS } from '../../../plataforma/conexiones/conexiones.module.js';
+import { AuditoriaService } from '../../auditoria/index.js';
 import { rol, sesion, usuario, usuarioRol } from '../infra/tablas.js';
 
 export const INACTIVIDAD_POR_DEFECTO_MIN = 15;
@@ -46,6 +47,7 @@ export class SesionesService {
     @Inject(REDIS) private readonly redis: Redis,
     @Inject(CONFIG) private readonly config: Config,
     private readonly bd: BaseDatos,
+    private readonly auditoria: AuditoriaService,
   ) {}
 
   private clave(tokenHash: string): string {
@@ -151,11 +153,26 @@ export class SesionesService {
     }
   }
 
-  /** Persiste la sede activa en la BD (fuente de verdad) y en Redis; devuelve los datos nuevos. */
-  async fijarSedeActiva(token: string, datos: DatosSesion, sedeId: string): Promise<DatosSesion> {
-    await this.bd.conTransaccion((tx) =>
-      tx.update(sesion).set({ sedeActivaId: sedeId }).where(eq(sesion.id, datos.sesionId)),
-    );
+  /**
+   * Persiste la sede activa en la BD (fuente de verdad) y en Redis; devuelve los datos nuevos.
+   * `auditar`: solo cuando el usuario la cambia (no cuando se fija sola por tener una única sede).
+   */
+  async fijarSedeActiva(
+    token: string,
+    datos: DatosSesion,
+    sedeId: string,
+    auditar = false,
+  ): Promise<DatosSesion> {
+    await this.bd.conTransaccion(async (tx) => {
+      await tx.update(sesion).set({ sedeActivaId: sedeId }).where(eq(sesion.id, datos.sesionId));
+      if (auditar)
+        await this.auditoria.registrar(tx, {
+          accion: 'sede_cambiada',
+          sedeId,
+          antes: { sedeActivaId: datos.sedeActivaId },
+          despues: { sedeActivaId: sedeId },
+        });
+    });
     const nuevos = { ...datos, sedeActivaId: sedeId };
     await this.guardar(hashDeToken(token), nuevos);
     return nuevos;
@@ -169,12 +186,17 @@ export class SesionesService {
 
   /** Revoca en la BD (fuente de verdad) y en Redis; efecto inmediato. */
   async revocar(token: string, sesionId: string): Promise<void> {
-    await this.bd.conTransaccion((tx) =>
-      tx
+    await this.bd.conTransaccion(async (tx) => {
+      await tx
         .update(sesion)
         .set({ revocadaEn: sql`now()` })
-        .where(eq(sesion.id, sesionId)),
-    );
+        .where(eq(sesion.id, sesionId));
+      await this.auditoria.registrar(tx, {
+        accion: 'logout',
+        entidad: 'sesion',
+        entidadId: sesionId,
+      });
+    });
     await this.redis.del(this.clave(hashDeToken(token)), this.claveActividad(sesionId));
   }
 }
