@@ -1,0 +1,18 @@
+{
+  "name": "@medic/i18n",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Traducciones es / en de la interfaz (JSON)",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run "
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
+  }
+}
