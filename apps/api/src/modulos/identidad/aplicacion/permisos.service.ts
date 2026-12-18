@@ -130,7 +130,7 @@ export class PermisosService {
     if (!datos || datos.segundoFactorPendiente) throw new ErrorNegocio('NO_AUTENTICADO', 401);
     const actual = await this.deCache(datos);
     if (!actual.sedesPermitidas.includes(sedeId)) throw new ErrorNegocio('ACCESO_DENEGADO', 403);
-    const nuevos = await this.sesiones.fijarSedeActiva(token, datos, sedeId);
+    const nuevos = await this.sesiones.fijarSedeActiva(token, datos, sedeId, true);
     const acceso = await this.deCache(nuevos);
     this.fijarEnContexto(acceso);
     return acceso;

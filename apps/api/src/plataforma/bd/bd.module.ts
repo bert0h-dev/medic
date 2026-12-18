@@ -22,6 +22,11 @@ export class BaseDatos {
     return conTransaccion(this.db, this.cls.get('tenantId'), fn);
   }
 
+  /** Transacción para un tenant concreto, fuera de una petición (jobs del worker y verificación). */
+  conTransaccionDe<T>(tenantId: string, fn: (tx: Tx) => Promise<T>): Promise<T> {
+    return conTransaccion(this.db, tenantId, fn);
+  }
+
   /**
    * Transacción sin tenant, solo para resolverlo (login y sesión, ADR-011): quien llama fija
    * `app.tenant_slug` / `app.token_hash` y luego `app.tenant_id`, siempre con `set_config(..., true)`.

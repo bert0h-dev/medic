@@ -22,6 +22,7 @@ import { sede, tenant } from '../../src/modulos/organizacion/infra/tablas.js';
 import { conTransaccion } from '../../src/plataforma/bd/transaccion.js';
 import { cargarConfig } from '../../src/plataforma/config/config.js';
 import { configurarAppHttp } from '../../src/plataforma/http/configurar-app.js';
+import { limpiarAuditoria } from './auditoria-ayuda.js';
 
 const hay = Boolean(
   process.env['DATABASE_URL'] &&
@@ -169,6 +170,7 @@ describe.skipIf(!hay)('permisos y sede activa (E2E)', () => {
       ]);
       claves.push(...[A, B, C].map((u) => `${prefijo}:permisos-version:${u.id}`));
       await redis.del(...claves);
+      await limpiarAuditoria(dueno, tenantId);
       await bd(async (tx) => {
         await tx.delete(sesion).where(eq(sesion.tenantId, tenantId));
         await tx.delete(usuarioRol).where(eq(usuarioRol.tenantId, tenantId));

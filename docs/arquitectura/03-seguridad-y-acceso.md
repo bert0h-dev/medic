@@ -180,7 +180,10 @@ Implementación:
 - `AuditoriaService.registrar()` escribe en la **misma transacción** que el cambio (si la transacción falla, no queda una bitácora falsa).
 - Las lecturas se registran con un *interceptor* en los endpoints marcados con `@AuditarLectura('expediente')`.
 - `antes` y `despues` guardan solo los campos modificados; nunca contraseñas, secretos TOTP ni tokens.
-- **Sellado**: el job `auditoria.sellar` toma, por tenant y en orden de `id` (UUIDv7), los eventos sin sellar y calcula `hash = SHA-256(hash_previo || json_canonico(evento))`. Un verificador recalcula la cadena y detecta cualquier alteración o hueco.
+- **Sellado**: el job `auditoria.sellar` (cada 60 s en el worker) toma, por tenant y en orden de `id` (UUIDv7), hasta 1000 eventos sin sellar, les asigna `secuencia` consecutiva y calcula `hash = SHA-256(hash_previo || json_canonico(evento))` (hash inicial: 64 ceros; el JSON canónico ordena las claves, usa fechas ISO con ms y excluye `secuencia` y las columnas de sellado). Una fila sellada ya no se puede modificar (trigger) y `medic_app` no puede borrar.
+- **Verificador**: `SelladoService.verificarCadena(tenantId)` recorre por `secuencia` y devuelve `ok` o la primera `secuencia` rota con motivo `hash` (contenido alterado), `hueco` (evento borrado) o `previo` (enlace incoherente). Script: `pnpm --filter @medic/api auditoria:verificar [slug]` (sin slug, todos los tenants; no imprime datos de eventos; sale con código 1 si hay una cadena rota). Límite conocido: borrar los últimos eventos sellados no se detecta hasta que haya un evento posterior; conviene anclar periódicamente el último hash fuera de la BD.
+- **Eventos de autenticación implementados** (módulo `identidad`, misma transacción que el cambio): `login`, `login_fallido` (con cuenta inexistente: sin usuario y solo `{motivo: 'credenciales'}`, nunca el correo), `login_bloqueado`, `2fa_activado`, `2fa_verificado`, `2fa_fallido`, `logout`, `sede_cambiada`. Los fallos se persisten aunque la petición termine en error. Un login a un tenant inexistente no se registra (no hay tenant al que atribuirlo).
+- `antes`/`despues` pasan por una lista negra recursiva (`contrasena*`, `password*`, `totp*`, `codigosRecuperacion*`, `token*`, `secreto*`).
 
 ## 7. Firma electrónica (resumen; ver ADR-005)
 

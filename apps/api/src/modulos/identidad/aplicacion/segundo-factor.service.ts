@@ -9,6 +9,7 @@ import { CONFIG } from '../../../plataforma/config/configuracion.module.js';
 import { REDIS } from '../../../plataforma/conexiones/conexiones.module.js';
 import { ErrorNegocio } from '../../../plataforma/errores/error-negocio.js';
 import { limitarPeticiones } from '../../../plataforma/http/limite-peticiones.js';
+import { AuditoriaService } from '../../auditoria/index.js';
 import { minutosDeBloqueo, registrarFallo } from '../dominio/bloqueo.js';
 import { generarCodigos, hashDeCodigo } from '../dominio/codigos-recuperacion.js';
 import { cifrar, descifrar } from '../infra/cifrado-totp.js';
@@ -41,6 +42,7 @@ export class SegundoFactorService {
   constructor(
     private readonly bd: BaseDatos,
     private readonly sesiones: SesionesService,
+    private readonly auditoria: AuditoriaService,
     @Inject(REDIS) private readonly redis: Redis,
     @Inject(CONFIG) private readonly config: Config,
   ) {}
@@ -123,6 +125,15 @@ export class SegundoFactorService {
             bloqueadoHasta: fallo.bloqueadoHasta ?? u.bloqueadoHasta,
           })
           .where(eq(usuario.id, u.id));
+        await this.auditoria.registrar(tx, {
+          accion: '2fa_fallido',
+          despues: { intentosFallidos: fallo.intentosFallidos },
+        });
+        if (fallo.bloqueadoHasta)
+          await this.auditoria.registrar(tx, {
+            accion: 'login_bloqueado',
+            despues: { intentosFallidos: fallo.intentosFallidos, hasta: fallo.bloqueadoHasta },
+          });
         return { tipo: 'invalido' };
       }
 
@@ -152,6 +163,16 @@ export class SegundoFactorService {
         .where(and(eq(sesion.id, ctx.sesionId), eq(sesion.usuarioId, u.id)))
         .returning({ id: sesion.id });
       if (!s) throw new ErrorNegocio('NO_AUTENTICADO', 401);
+      // no se guarda ningún dato del factor (ni nombres de columnas con secretos): solo el hecho
+      if (!u.totpActivo)
+        await this.auditoria.registrar(tx, {
+          accion: '2fa_activado',
+          despues: { segundoFactor: 'activo' },
+        });
+      await this.auditoria.registrar(tx, {
+        accion: '2fa_verificado',
+        despues: { metodo: paso !== null ? 'totp' : 'recuperacion' },
+      });
       return { tipo: 'ok', tokenNuevo: token, tokenNuevoHash: tokenHash, salida };
     });
   }

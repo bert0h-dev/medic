@@ -22,6 +22,7 @@ import { tenant } from '../../src/modulos/organizacion/infra/tablas.js';
 import { conTransaccion } from '../../src/plataforma/bd/transaccion.js';
 import { cargarConfig } from '../../src/plataforma/config/config.js';
 import { configurarAppHttp } from '../../src/plataforma/http/configurar-app.js';
+import { limpiarAuditoria } from './auditoria-ayuda.js';
 
 const hay = Boolean(
   process.env['DATABASE_URL'] &&
@@ -216,6 +217,7 @@ describe.skipIf(!hay)('auth (E2E)', () => {
         );
       if (mias.length > 0) await redis.del(...mias);
 
+      await limpiarAuditoria(dueno, tenantId, tenantOtroId);
       for (const t of [tenantId, tenantOtroId])
         await conTransaccion(drizzle(dueno), t, async (tx) => {
           await tx.delete(sesion).where(eq(sesion.tenantId, t));

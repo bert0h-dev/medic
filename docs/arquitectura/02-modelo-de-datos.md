@@ -277,13 +277,19 @@ Regla: **un CFDI por emisor**. Si una cuenta tiene cargos del centro y de un mé
 
 | Tabla | Columnas clave | Notas |
 |-------|----------------|-------|
-| `evento` | `ocurrido_en`, `usuario_id`, `roles text[]`, `sede_id`, `ip`, `user_agent`, `sesion_id`, `accion` (`leer`, `crear`, `actualizar`, `firmar`, `cancelar`, `exportar`, `imprimir`, `login`, `login_fallido`, `acceso_emergencia`, …), `entidad`, `entidad_id`, `paciente_id`, `antes jsonb`, `despues jsonb`, `motivo`, `hash_previo`, `hash`, `sellado_en` | **Particionada por mes** (`ocurrido_en`). `medic_app` solo tiene `INSERT` y `SELECT`. El job `auditoria.sellar` encadena los hashes por tenant |
+| `evento` | `id` (UUIDv7, PK con `ocurrido_en`), `tenant_id`, `ocurrido_en` (ms, fijada por la app), `usuario_id`, `roles text[]`, `sede_id`, `ip inet`, `user_agent`, `sesion_id`, `accion` (`leer`, `crear`, `actualizar`, `firmar`, `cancelar`, `exportar`, `imprimir`, `login`, `login_fallido`, `acceso_emergencia`, …), `entidad`, `entidad_id`, `paciente_id`, `antes jsonb`, `despues jsonb`, `motivo`; sellado: `secuencia bigint`, `hash_previo`, `hash`, `sellado_en` | **Particionada por mes** (`ocurrido_en`) más una partición `DEFAULT` (un insert nunca falla). RLS forzado también en las particiones. El job `auditoria.sellar` asigna `secuencia` (consecutiva por tenant) y encadena los hashes |
 
 ```sql
 CREATE TABLE auditoria.evento ( ... ) PARTITION BY RANGE (ocurrido_en);
--- particiones mensuales creadas por adelantado por un job (pg_partman opcional)
-REVOKE UPDATE, DELETE, TRUNCATE ON auditoria.evento FROM medic_app;
+-- auditoria.crear_particiones(meses int): idempotente, SECURITY DEFINER; el worker la llama al arrancar y a diario
+REVOKE ALL ON auditoria.evento FROM medic_app;
+GRANT INSERT, SELECT ON auditoria.evento TO medic_app;
+GRANT UPDATE (secuencia, hash_previo, hash, sellado_en) ON auditoria.evento TO medic_app;  -- solo el sellado
+-- trigger BEFORE UPDATE: rechaza cualquier update de una fila ya sellada (hash IS NOT NULL)
 ```
+
+- Sin `DELETE`/`TRUNCATE` para `medic_app`. El índice `(tenant_id, secuencia)` no es único: PostgreSQL exige incluir la clave de partición en un índice único; la unicidad la protege el candado de sellado (`pg_advisory_xact_lock` por tenant) y la detecta el verificador.
+- Para que el worker liste tenants sin contexto existe la política `listar_para_worker` (solo `SELECT`, requiere `app.listar_tenants = 'on'` fijado con `set_config(..., true)`).
 
 ### 4.14 `reportes`
 
